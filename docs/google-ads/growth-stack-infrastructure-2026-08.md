@@ -75,7 +75,7 @@ container and is now hardcoded in `scripts/growth-stack-setup/gtm-setup.mjs`.
 
 | Item | Value |
 | --- | --- |
-| Wrangler account | `Siamrooftech` (`a61f30bb027ef64c9577c73f5981f073`), under `yongmontha@gmail.com`'s Cloudflare login |
+| Wrangler account | `Proworkz Agency` (`7d77d1239789304d1351db90f4cc2686`, Workers Paid), set as `account_id` in `wrangler.jsonc` |
 | `NEXT_PUBLIC_GTM_ID` | Set in `wrangler.jsonc` (`vars`), not `.env` — requires `yarn cf:build && npx wrangler deploy` to take effect, since it's a Next.js `NEXT_PUBLIC_*` var baked in at build time |
 | Deployed | 2026-08-21, verified live on `https://www.siamrooftech.com` |
 
