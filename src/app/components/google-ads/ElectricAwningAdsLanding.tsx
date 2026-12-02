@@ -23,12 +23,16 @@ import { ElectricAwningWhyUs } from '@/app/components/google-ads/ElectricAwningW
 import { ElectricAwningTestimonials } from '@/app/components/google-ads/ElectricAwningTestimonials';
 import { ElectricAwningRiskProof } from '@/app/components/google-ads/ElectricAwningRiskProof';
 import { ElectricAwningProcess } from '@/app/components/google-ads/ElectricAwningProcess';
+import { ElectricAwningSiteOverview } from '@/app/components/google-ads/ElectricAwningSiteOverview';
+import { ProjectShowcaseSection } from '@/app/components/projects/ProjectShowcase';
 import TrustedBy from '@/app/components/section/TrustedBy';
-import { getPublishedProjectById } from '@/features/projects/server/repository';
+import { getPublishedProjectById, listPublishedProjects } from '@/features/projects/server/repository';
 import { getProjectProof } from '@/lib/project-proof';
+import { getProjectPath } from '@/lib/project-url';
 import { canonicalUrl } from '@/lib/seo-config';
 import EndSection from '@/app/components/section/EndSection';
 import FinalCTASection from '@/components/site/FinalCTASection';
+import { PublicContainer } from '@/components/ui/public';
 
 const CANONICAL_PATH = '/services/electric-retractable-awning';
 
@@ -62,6 +66,20 @@ const selectedProjects = [
   { id: 'KyeA2zp2JohVgZMD0WpA', imageIndex: 2 },
   { id: 'ANocfCe2kmiS4wdtv5Sm', imageIndex: 0 },
 ] as const;
+
+const GOOGLE_ADS_PROJECT_COUNT = 10;
+
+async function googleAdsProjects() {
+  const published = await listPublishedProjects();
+  const eligible = published.filter((project) => {
+    const { serviceType } = getProjectProof(project);
+    return project.images.length && getProjectPath(project) &&
+      (serviceType === 'กันสาดพับไฟฟ้า' || serviceType === 'กันสาดพับเก็บได้สองระบบ');
+  });
+  const featuredIds = new Set<string>(selectedProjects.map(({ id }) => id));
+  const featured = selectedProjects.flatMap(({ id }) => eligible.filter((project) => project.id === id));
+  return [...featured, ...eligible.filter(({ id }) => !featuredIds.has(id))].slice(0, GOOGLE_ADS_PROJECT_COUNT);
+}
 
 async function selectedProjectProofs() {
   const found = await Promise.all(selectedProjects.map(async ({ id, imageIndex }) => {
@@ -170,12 +188,13 @@ export type ElectricAwningAdSource = keyof typeof AD_SOURCES;
 
 export async function ElectricAwningAdsLanding({ source }: { source: ElectricAwningAdSource }) {
   const { landingPage, position } = AD_SOURCES[source];
-  const projects = await selectedProjectProofs();
+  const projects = source === 'chatgpt-ads' ? await selectedProjectProofs() : [];
+  const showcaseProjects = source === 'google-ads' ? await googleAdsProjects() : [];
   return (
     <main
       data-site-theme
       data-landing-page={landingPage}
-      className="min-w-0 bg-white text-neutral-900"
+      className={`min-w-0 bg-white text-neutral-900${source === 'google-ads' ? ' font-heading [--font-body:var(--font-heading)] [--font-sans:var(--font-heading)]' : ''}`}
     >
       <section data-floating-cta-start data-funnel-section="hero" className="relative bg-white font-heading">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16 lg:px-8 lg:py-20">
@@ -185,10 +204,10 @@ export async function ElectricAwningAdsLanding({ source }: { source: ElectricAwn
             <p className="text-base font-black tracking-tight text-site-brand-strong md:hidden">สยามรูฟเทค</p>
             <p className="mt-3 text-sm font-bold text-neutral-900 md:mt-0">กันสาดไฟฟ้าสำหรับบ้าน ทาวน์โฮม ร้านค้า และธุรกิจ</p>
             <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-black leading-[1.12] tracking-tight text-neutral-900 sm:text-5xl md:mx-0 lg:text-6xl">
-              กันสาดไฟฟ้า ที่ใส่ใจตั้งแต่พื้นผิวหน้างานจนถึงมอเตอร์และระบบไฟฟ้า
+              บริการออกแบบ-ผลิตและติดตั้งกันสาดไฟฟ้า กันสาดอัตโนมัติ
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-neutral-600 md:mx-0">
-              บริการออกแบบและติดตั้งกันสาดไฟฟ้าสำหรับบ้าน คาเฟ่ และสำนักงาน คำนวณสเปกตามหน้างาน เดินสายไฟปลอดภัย เก็บงานเนี๊ยบ ทดสอบก่อนส่งมอบ พร้อมรับประกันมอเตอร์ 2 ปีเต็ม
+              สำหรับบ้านเดี่ยว-ทาวน์โฮม คาเฟ่ และสำนักงาน ใส่ใจตั้งแต่พื้นผิวหน้างานจนถึงมอเตอร์และระบบไฟฟ้าทดสอบก่อนส่งมอบ พร้อมรับประกันมอเตอร์ 2 ปีเต็ม
             </p>
             <div className="mt-5 flex flex-col items-center gap-3 md:mt-8 md:items-start">
               <div className="hidden md:block">
@@ -222,96 +241,172 @@ export async function ElectricAwningAdsLanding({ source }: { source: ElectricAwn
           </figure>
         </div>
       </section>
-
-      <section data-funnel-section="trust" aria-label="ข้อมูลบริการ" className="border-y border-neutral-300 bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-neutral-200 lg:grid-cols-4">
-          {[
-            { icon: Medal, value: '10+ ปี', label: 'ประสบการณ์งานกันสาด' },
-            { icon: Buildings, value: 'บ้าน · ร้าน · สำนักงาน', label: 'หน้างานหลากหลายรูปแบบ' },
-            { icon: MapPin, value: 'กรุงเทพฯ และพื้นที่บริการ', label: 'ประเมินตามพื้นที่หน้างานจริง' },
-            { icon: ShieldCheck, value: 'รับประกันมอเตอร์ 2 ปี', label: 'เสีย เปลี่ยนใหม่ ไม่ซ่อม ตามเงื่อนไขบริษัท' },
-          ].map(({ icon: Icon, value, label }) => (
-            <div key={value} className="bg-white px-4 py-6 text-center">
-              <Icon aria-hidden="true" className="mx-auto h-6 w-6 text-neutral-700" />
-              <p className="mt-2 text-lg font-black text-neutral-900">{value}</p>
-              <p className="mt-1 text-sm text-neutral-600">{label}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-b border-neutral-300 bg-white">
+           <section className="border-b border-neutral-300 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
           <TrustedBy animated />
         </div>
       </section>
 
+      <section data-funnel-section="trust" aria-label="ข้อมูลบริการ" className="border-y border-neutral-300 bg-white font-heading">
+        <PublicContainer width="wide" className={source === 'chatgpt-ads' ? 'px-0 sm:px-0 lg:px-0' : undefined}>
+          <div className="grid grid-cols-2 gap-px bg-neutral-200 lg:grid-cols-4">
+            {[
+              { icon: Medal, value: '10+ ปี', label: 'ประสบการณ์งานผลิตและติดตั้งกันสาด' },
+              { icon: Buildings, value: 'บ้าน · คาเฟ่ · สำนักงาน', label: 'กันสาดไฟฟ้าสำหรับ หน้างานหลากหลายรูปแบบ' },
+              { icon: MapPin, value: 'ประเมินราคาฟรี', label: 'พื้นที่ให้บริการ กรุงเทพ และปริมณฑล' },
+              { icon: ShieldCheck, value: 'รับประกันมอเตอร์กันสาด 2 ปี', label: 'เสีย เปลี่ยนใหม่ ไม่ซ่อม ตามเงื่อนไขบริษัท' },
+            ].map(({ icon: Icon, value, label }) => (
+              <div key={value} className="bg-white px-4 py-6 text-center">
+                <Icon aria-hidden="true" className="mx-auto h-6 w-6 text-neutral-700" />
+                <p className="mt-2 text-lg font-black text-neutral-900">{value}</p>
+                <p className="mt-1 text-sm text-neutral-600">{label}</p>
+              </div>
+            ))}
+          </div>
+        </PublicContainer>
+      </section>
+
+      {source === 'google-ads' ? (
+        <ElectricAwningSiteOverview analyticsPosition={`${position}_site_assessment`} />
+      ) : null}
+
+
+
       <div data-funnel-section="testimonials">
         <ElectricAwningTestimonials />
       </div>
 
-      <section data-funnel-section="portfolio" className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      {source === 'google-ads' ? (
+        <div data-funnel-section="portfolio">
+          <ProjectShowcaseSection
+            id="awning-projects"
+            title="ตัวอย่างงานติดตั้งกันสาดไฟฟ้า"
+            projects={showcaseProjects}
+            morePosition={`${position}_project_gallery_more`}
+            containerWidth="wide"
+            previewPhotos
+          />
+        </div>
+      ) : (
+        <section data-funnel-section="portfolio" className="bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+            <div className="mx-auto max-w-3xl text-center [&>div]:mx-auto [&_svg]:mx-auto">
+              <AdsSectionHeading
+                tone="monochrome"
+                eyebrow=""
+                title="กันสาดไฟฟ้าสำหรับ บ้าน คาเฟ่ และสำนักงาน"
+                icon={Images}
+                copy=""
+              />
+            </div>
+            <div className="mt-10 grid gap-8 lg:grid-cols-3">
+              {projects.map(({ project, proof, chosenImage }) => (
+                <article key={project.id} className="min-w-0 border-b border-neutral-300 pb-6 text-left">
+                  <Image
+                    src={chosenImage?.original_size || project.featured_image || project.images[0].original_size}
+                    alt={chosenImage?.alt_text || project.images[0]?.alt_text || `ผลงานกันสาดไฟฟ้า ${proof.category}`}
+                    width={900}
+                    height={675}
+                    sizes="(max-width: 1024px) 100vw, 33vw"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                  <div className="pt-5">
+                    <div className="flex items-center justify-between gap-4">
+                      <p className="text-sm font-bold text-neutral-900">{proof.category}</p>
+                      <p className="text-xs text-neutral-600">{project.year}</p>
+                    </div>
+                    <h3 className="mt-3 text-xl font-bold text-neutral-900">
+                      {project.location || `${proof.category} · ${proof.serviceArea}`}
+                    </h3>
+                    <dl className="mt-5 grid gap-3 text-sm">
+                      <div className="flex gap-3">
+                        <Power aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" />
+                        <div><dt className="sr-only">ระบบ</dt><dd>{proof.type}</dd></div>
+                      </div>
+                      <div className="flex gap-3">
+                        <Ruler aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" />
+                        <div><dt className="sr-only">ขนาด</dt><dd>{proof.dimensions}</dd></div>
+                      </div>
+                      <div className="flex gap-3">
+                        <Stack aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" />
+                        <div>
+                          <dt className="sr-only">วัสดุและโครงสร้าง</dt>
+                          <dd>
+                            {proof.material}
+                            {project.arms_count ? ` · ${project.arms_count} แขนพับ` : ''}
+                          </dd>
+                        </div>
+                      </div>
+                      <div className="flex gap-3">
+                        <MapPin aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" />
+                        <div><dt className="sr-only">พื้นที่</dt><dd>{proof.serviceArea}</dd></div>
+                      </div>
+                    </dl>
+                    <p className="mt-5 border-t border-neutral-300 pt-5 text-sm leading-7 text-neutral-600">{proof.outcome}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {source === 'chatgpt-ads' ? <ElectricAwningLegacyAssessment position={position} /> : null}
+
+      <div data-funnel-section="process">
+        <ElectricAwningProcess />
+      </div>
+
+      <section id="faq" aria-label="คำถามที่พบบ่อยเกี่ยวกับกันสาดไฟฟ้า" className="border-b border-neutral-300 bg-neutral-50">
+        <PublicContainer width="wide" className={`py-14 lg:py-20${source === 'chatgpt-ads' ? ' max-w-4xl' : ''}`}>
           <div className="mx-auto max-w-3xl text-center [&>div]:mx-auto [&_svg]:mx-auto">
             <AdsSectionHeading
               tone="monochrome"
+              icon={Question}
               eyebrow=""
-              title="กันสาดไฟฟ้าสำหรับ บ้าน คาเฟ่ และสำนักงาน"
-              icon={Images}
+              title="คำถามที่พบบ่อย"
               copy=""
             />
           </div>
-          <div className="mt-10 grid gap-8 lg:grid-cols-3">
-            {projects.map(({ project, proof, chosenImage }) => (
-              <article key={project.id} className="min-w-0 border-b border-neutral-300 pb-6 text-left">
-                <Image
-                  src={chosenImage?.original_size || project.featured_image || project.images[0].original_size}
-                  alt={chosenImage?.alt_text || project.images[0]?.alt_text || `ผลงานกันสาดไฟฟ้า ${proof.category}`}
-                  width={900}
-                  height={675}
-                  sizes="(max-width: 1024px) 100vw, 33vw"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-                <div className="pt-5">
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="text-sm font-bold text-neutral-900">{proof.category}</p>
-                    <p className="text-xs text-neutral-600">{project.year}</p>
-                  </div>
-                  <h3 className="mt-3 text-xl font-bold text-neutral-900">
-                    {project.location || `${proof.category} · ${proof.serviceArea}`}
-                  </h3>
-                  <dl className="mt-5 grid gap-3 text-sm">
-                    <div className="flex gap-3">
-                      <Power aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" />
-                      <div><dt className="sr-only">ระบบ</dt><dd>{proof.type}</dd></div>
-                    </div>
-                    <div className="flex gap-3">
-                      <Ruler aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" />
-                      <div><dt className="sr-only">ขนาด</dt><dd>{proof.dimensions}</dd></div>
-                    </div>
-                    <div className="flex gap-3">
-                      <Stack aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" />
-                      <div>
-                        <dt className="sr-only">วัสดุและโครงสร้าง</dt>
-                        <dd>
-                          {proof.material}
-                          {project.arms_count ? ` · ${project.arms_count} แขนพับ` : ''}
-                        </dd>
-                      </div>
-                    </div>
-                    <div className="flex gap-3">
-                      <MapPin aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-600" />
-                      <div><dt className="sr-only">พื้นที่</dt><dd>{proof.serviceArea}</dd></div>
-                    </div>
-                  </dl>
-                  <p className="mt-5 border-t border-neutral-300 pt-5 text-sm leading-7 text-neutral-600">{proof.outcome}</p>
+          <div className="mt-10 divide-y divide-neutral-300 border-y border-neutral-300 bg-white">
+            {faqItems.map(({ question, answer }) => (
+              <details key={question} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 text-left text-base font-bold text-neutral-900 marker:content-none sm:px-6 sm:text-lg">
+                  <span>{question}</span>
+                  <CaretDown
+                    aria-hidden="true"
+                    className="h-5 w-5 shrink-0 text-neutral-600 transition-transform duration-200 group-open:rotate-180"
+                  />
+                </summary>
+                <div className="border-t border-neutral-200 px-5 pb-5 pt-4 text-sm leading-7 text-neutral-600 sm:px-6 sm:text-base">
+                  <p className={source === 'google-ads' ? 'max-w-3xl' : undefined}>{answer}</p>
                 </div>
-              </article>
+              </details>
             ))}
           </div>
-        </div>
+        </PublicContainer>
       </section>
 
+      <div data-funnel-section="final" className="mx-auto bg-gradient-to-br from-gray-100 to-gray-200">
+        <div data-floating-cta-stop>
+          <FinalCTASection
+            compactLineButton
+            containerWidth={source === 'google-ads' ? 'wide' : 'page'}
+            analyticsPosition={`${position}_final`}
+            title="ต้องการกันสาดไฟฟ้า"
+            subtitle="สำหรับบ้าน ร้านค้า หรือสำนักงานของคุณ?"
+            serviceAreaText="บริการสำรวจและติดตั้งในกรุงเทพฯ นนทบุรี และปทุมธานี • ประสบการณ์กว่า 10 ปี"
+          />
+        </div>
+        <EndSection />
+      </div>
+    </main>
+  );
+}
+
+function ElectricAwningLegacyAssessment({ position }: { position: string }) {
+  return (
+    <>
       <div data-funnel-section="risks">
         <ElectricAwningRiskProof />
       </div>
@@ -444,53 +539,6 @@ export async function ElectricAwningAdsLanding({ source }: { source: ElectricAwn
           </div>
         </div>
       </section>
-
-      <div data-funnel-section="process">
-        <ElectricAwningProcess />
-      </div>
-
-      <section id="faq" aria-label="คำถามที่พบบ่อยเกี่ยวกับกันสาดไฟฟ้า" className="border-b border-neutral-300 bg-neutral-50">
-        <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="mx-auto max-w-3xl text-center [&>div]:mx-auto [&_svg]:mx-auto">
-            <AdsSectionHeading
-              tone="monochrome"
-              icon={Question}
-              eyebrow="คำถามก่อนนัดสำรวจหน้างาน"
-              title="คำถามที่พบบ่อยเกี่ยวกับกันสาดไฟฟ้า"
-              copy="รวมข้อสงสัยหลักเรื่องไฟดับ การเตรียมระบบไฟ การรับประกัน และพื้นที่ให้บริการ"
-            />
-          </div>
-          <div className="mt-10 divide-y divide-neutral-300 border-y border-neutral-300 bg-white">
-            {faqItems.map(({ question, answer }) => (
-              <details key={question} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 text-left text-base font-bold text-neutral-900 marker:content-none sm:px-6 sm:text-lg">
-                  <span>{question}</span>
-                  <CaretDown
-                    aria-hidden="true"
-                    className="h-5 w-5 shrink-0 text-neutral-600 transition-transform duration-200 group-open:rotate-180"
-                  />
-                </summary>
-                <div className="border-t border-neutral-200 px-5 pb-5 pt-4 text-sm leading-7 text-neutral-600 sm:px-6 sm:text-base">
-                  {answer}
-                </div>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <div data-funnel-section="final" className="mx-auto bg-gradient-to-br from-gray-100 to-gray-200">
-        <div data-floating-cta-stop>
-          <FinalCTASection
-            compactLineButton
-            analyticsPosition={`${position}_final`}
-            title="ต้องการกันสาดไฟฟ้า"
-            subtitle="สำหรับบ้าน ร้านค้า หรือสำนักงานของคุณ?"
-            serviceAreaText="บริการสำรวจและติดตั้งในกรุงเทพฯ นนทบุรี และปทุมธานี • ประสบการณ์กว่า 10 ปี"
-          />
-        </div>
-        <EndSection />
-      </div>
-    </main>
+    </>
   );
 }

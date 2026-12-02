@@ -3,8 +3,8 @@ import { ElectricAwningAdsLanding, electricAwningAdsMetadata } from '@/app/compo
 
 export const dynamic = 'force-dynamic';
 
-// Same content as the Google Ads page; separate URL and measurement namespace
-// so ChatGPT Ads traffic never mixes with Google Ads positions or lead paths.
+// Shared paid landing metadata. ChatGPT Ads has its own URL and measurement
+// namespace so its traffic is attributed to the correct ad channel.
 export const metadata: Metadata = electricAwningAdsMetadata;
 
 export default function ElectricAwningChatGPTAdsLandingPage() {

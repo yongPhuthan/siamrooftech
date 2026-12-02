@@ -7,10 +7,8 @@ import FinalCTASection from '@/components/site/FinalCTASection';
 import Whyus2 from "./section/WhyUs2";
 import DamageWarningSection from "./section/DamageWarningSection";
 import type { Project } from '@/features/projects/types';
-import ProjectShowcase from "./projects/ProjectShowcase";
+import { ProjectShowcaseSection } from "./projects/ProjectShowcase";
 import LineContactButton from "@/features/line-contact/LineContactButton";
-import PortfolioButton from "./PortfolioButton";
-import { PublicContainer } from "@/components/ui/public";
 
 type Props = {
   keyword: string;
@@ -36,25 +34,11 @@ const Main = (props: Props) => {
         <WhyUs keyword={keyword} />
       </section>
 
-      <section className="bg-site-background py-12 md:py-16">
-        <PublicContainer className="mb-8 text-center md:mb-10">
-          <h2 className="heading-section text-site-ink">ตัวอย่างงานติดตั้ง{keyword}</h2>
-        </PublicContainer>
-        <PublicContainer>
-          <ProjectShowcase projects={shownProjects} />
-        </PublicContainer>
-
-        {hasMore && (
-          <div className="flex justify-center pt-8">
-            <PortfolioButton
-              position="homepage_project_gallery_more"
-              className="btn btn-primary px-8 py-3 text-lg font-semibold hover:shadow-lg transition-all duration-300 bg-blue-600 hover:bg-blue-700 text-white border-none rounded-[4px]"
-            >
-              <span>ดูผลงานทั้งหมด →</span>
-            </PortfolioButton>
-          </div>
-        )}
-      </section>
+      <ProjectShowcaseSection
+        projects={shownProjects}
+        title={`ตัวอย่างงานติดตั้ง${keyword}`}
+        morePosition={hasMore ? 'homepage_project_gallery_more' : undefined}
+      />
 
       <DamageWarningSection />
 

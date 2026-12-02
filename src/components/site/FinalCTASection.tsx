@@ -1,7 +1,7 @@
 import { ArrowRight, Clock, Phone } from '@phosphor-icons/react/dist/ssr';
 import LineContactButton from '@/features/line-contact/LineContactButton';
 import { LINE_CONTACT_URL } from '@/features/line-contact/constants';
-import { PublicIcon } from '@/components/ui/public';
+import { PublicContainer, PublicIcon } from '@/components/ui/public';
 
 interface FinalCTASectionProps {
   compactLineButton?: boolean;
@@ -10,6 +10,7 @@ interface FinalCTASectionProps {
   subtitle?: string;
   serviceAreaText?: string;
   projectTitle?: string;
+  containerWidth?: 'page' | 'wide';
 }
 
 export default function FinalCTASection({
@@ -18,11 +19,12 @@ export default function FinalCTASection({
   title = 'ต้องการกันสาดพับเก็บได้',
   subtitle = 'สำหรับโปรเจกต์ของคุณ?',
   serviceAreaText = 'บริการครอบคลุมทั่วกรุงเทพฯ และปริมณฑล • ประสบการณ์กว่า 10 ปี',
+  containerWidth = 'page',
 }: FinalCTASectionProps) {
   return (
     <section data-site-theme className="relative isolate overflow-hidden bg-slate-900 py-16 text-white sm:py-20 lg:py-24">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-[0.06]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.1\'%3E%3Ccircle cx=\'7\' cy=\'7\' r=\'1\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <PublicContainer width={containerWidth} className="relative">
         <div className="flex flex-col gap-8 text-center sm:gap-10">
           <div className="flex flex-col gap-5">
             <h2 className="heading-section text-white">
@@ -48,7 +50,7 @@ export default function FinalCTASection({
             </div>
           </div>
         </div>
-      </div>
+      </PublicContainer>
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-500 to-transparent" />
     </section>
   );
