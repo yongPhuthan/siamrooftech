@@ -34,7 +34,7 @@ const awningFeatures = [
     icon: Power,
     title: 'กาง-พับเก็บเก็บได้ง่ายด้วยรีโมท',
     copy: 'ไม่ต้องออกแรงหมุนกันสาดด้วยมือ แค่กดปุ่มรีโมทก็ใช้งานได้ทันที ปรับระยะยื่นหดได้ตามมุมแดดที่ต้องการบัง หรือจะตั้งเวลาให้กาง-พับอัตโนมัติก็ได้',
-    image: '/images/landing/electric-awning/feature-remote-control.webp',
+    image: 'https://assets.siamrooftech.com/original/fbb5fb57e4ed2450-d2ea169d.webp',
     alt: 'ผู้หญิงถือรีโมทข้างรถ ใต้กันสาดไฟฟ้าผ้าใบสีทราย',
     imagePosition: 'object-[center_68%]',
   },
@@ -42,7 +42,7 @@ const awningFeatures = [
     icon: SunDim,
     title: 'เพิ่มร่มเงาให้มุมนั่งเล่นระเบียงบ้าน',
     copy: 'ลดความร้อนจากแดดที่ส่องตรงถึงลานหรือระเบียง ให้มุมนั่งเล่นใช้งานได้สบายขึ้นในช่วงกลางวัน',
-    image: '/images/landing/electric-awning/feature-outdoor-shade.webp',
+    image: 'https://assets.siamrooftech.com/original/712de2d83cefe4f6-a40d65d4.webp',
     alt: 'กันสาดสีทรายให้ร่มเงาเหนือเก้าอี้หวายสองตัวบนลานไม้',
     imagePosition: 'object-[center_66%]',
   },
@@ -50,7 +50,7 @@ const awningFeatures = [
     icon: CloudRain,
     title: 'ผ้าใบกันน้ำ กันฝน คุณภาพสูง',
     copy: 'ผ้าใบสำหรับงานกันสาดเฉพาะทางรุ่นหนาพิเศษกันน้ำและฝนได้ดี ไม่ซึมผ่านเนื้อผ้าและรอยต่อ-รอยเย็บ',
-    image: '/images/landing/electric-awning/feature-rain-runoff.webp',
+    image: 'https://assets.siamrooftech.com/original/776b1db336f9f650-fc1acd4f.webp',
     alt: 'หยดน้ำไหลจากชายผ้าใบสีเทาอมฟ้าหน้าประตูกระจก',
     imagePosition: 'object-center',
   },
@@ -58,7 +58,7 @@ const awningFeatures = [
     icon: ThermometerSimple,
     title: 'ลดความร้อน-ลดอุณหภูมิในพื้นที่',
     copy: ' ผ้าใบกันสาดคุณภาพสูงจาก Siamrooftech ช่วยลดความร้อนจากแสงแดดที่ส่องตรงถึงผนังหรือทางเข้าหน้าบ้านช่วยลดอุณหภูมิภายในห้องได้ทันที',
-    image: '/images/landing/electric-awning/feature-folding-arm.webp',
+    image: 'https://assets.siamrooftech.com/original/bfff6c4cf62bed05-a24dab31.webp',
     alt: 'ภาพมุมเงยของแขนพับ ข้อพับ และรางหน้าจากงานติดตั้งกันสาด',
     imagePosition: 'object-center',
   },
@@ -75,7 +75,7 @@ const installationCare = [
       imagePosition: 'object-[center_36%]',
     },
     installation: {
-      image: '/images/landing/electric-awning/care-steel-beam-mount.webp',
+      image: 'https://assets.siamrooftech.com/original/2621b8b91cc58c02-c06001a5.webp',
       label: 'จุดยึดกันสาดกับคานเหล็ก',
       alt: 'ภาพมุมเงยของกันสาดแขนพับและขายึดกับคานเหล็กเหนือพื้นที่หน้าบ้าน',
       source: 'ภาพหน้างานจริง',
@@ -92,7 +92,7 @@ const installationCare = [
       imagePosition: 'object-center',
     },
     installation: {
-      image: '/images/landing/electric-awning/care-carport-structure.webp',
+      image: 'https://assets.siamrooftech.com/original/e39c1a2c9ad7e2c1-d01e0bbd.webp',
       label: 'โครงและแขนพับของกันสาดหน้าบ้าน',
       alt: 'กันสาดแขนพับผ้าใบสีน้ำตาลติดกับโครงหน้าบ้าน เห็นแขนพับและรางหน้า',
       source: 'ภาพหน้างานจริง',
@@ -109,7 +109,7 @@ const installationCare = [
       imagePosition: 'object-[center_52%]',
     },
     installation: {
-      image: '/images/landing/electric-awning/care-fabric-seams.webp',
+      image: 'https://assets.siamrooftech.com/original/9ff83c6aa734cb95-1c49b2bb.webp',
       label: 'ขอบผ้าและแนวเย็บขณะกาง',
       alt: 'มุมใต้กันสาดผ้าใบสีน้ำตาล เห็นแนวต่อผืนผ้า ชายผ้า และรางหน้า',
       source: 'แต่งจากภาพหน้างาน',
@@ -170,7 +170,13 @@ export function ElectricAwningSiteOverview({ analyticsPosition }: { analyticsPos
                 </div>
                 <figure className={index % 2 === 1 ? 'min-w-0 md:order-first' : 'min-w-0'}>
                   <div className="relative aspect-[4/5] overflow-hidden rounded-site-media bg-site-subtle md:aspect-square">
-                    <Image src={image} alt={alt} fill unoptimized className={`object-cover ${imagePosition}`} />
+                    <Image
+                      src={image}
+                      alt={alt}
+                      fill
+                      sizes="(min-width: 1280px) 576px, (min-width: 1024px) calc(50vw - 64px), (min-width: 768px) calc(50vw - 44px), (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
+                      className={`object-cover ${imagePosition}`}
+                    />
                   </div>
                   <figcaption className="mt-1.5 text-right text-xs font-semibold text-site-muted">Siamrooftech</figcaption>
                 </figure>
@@ -216,7 +222,13 @@ export function ElectricAwningSiteOverview({ analyticsPosition }: { analyticsPos
                   </figure>
                   <figure className="min-w-0">
                     <div className="relative aspect-[3/2] overflow-hidden rounded-site-media bg-site-subtle lg:aspect-[8/5]">
-                      <Image src={installation.image} alt={installation.alt} fill unoptimized className={`object-cover ${installation.imagePosition}`} />
+                      <Image
+                        src={installation.image}
+                        alt={installation.alt}
+                        fill
+                        sizes="(min-width: 1280px) 401px, (min-width: 1024px) calc(37vw - 67px), (min-width: 720px) 380px, (min-width: 640px) calc(60vw - 52px), calc(60vw - 35px)"
+                        className={`object-cover ${installation.imagePosition}`}
+                      />
                       <span aria-hidden="true" className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-site-success text-white shadow-site-card">
                         <PublicIcon icon={Check} size={16} />
                       </span>
