@@ -15,8 +15,9 @@ const args = new Map(
 const baseUrl = String(
   args.get('base') || process.env.ADS_BROWSER_QA_BASE_URL || 'http://localhost:3000',
 );
+const isLocalBase = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(baseUrl).hostname);
 const localTestLineUrl = process.env.LOCAL_LINE_CONTACT_URL;
-if (localTestLineUrl && (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(baseUrl).hostname)
+if (localTestLineUrl && (!isLocalBase
     || !/^https:\/\/lin\.ee\/[A-Za-z0-9]+$/.test(localTestLineUrl))) {
   throw new Error('Test OA browser QA is restricted to localhost and a valid LINE short link.');
 }
@@ -225,6 +226,18 @@ async function withFreshBrowser(fn, attempt = 0) {
 
     await client.send('Runtime.enable', {}, sessionId);
     await client.send('Page.enable', {}, sessionId);
+    if (isLocalBase) {
+      await client.send('Network.enable', {}, sessionId);
+      await client.send('Network.setBlockedURLs', {
+        urls: [
+          '*google-analytics.com/*',
+          '*analytics.google.com/*',
+          '*googletagmanager.com/*',
+          '*googleadservices.com/*',
+          '*doubleclick.net/*',
+        ],
+      }, sessionId);
+    }
 
     await fn(client, sessionId);
   } catch (error) {
@@ -300,6 +313,11 @@ function dataLayerEventNames(client, sessionId) {
   );
 }
 
+function hasAnalyticsScript(client, sessionId) {
+  return evaluate(client, sessionId,
+    `Array.from(document.scripts).some((script) => script.src.includes('googletagmanager.com'))`);
+}
+
 function clickLineLink(client, sessionId, selector = 'a[href*="lin.ee"], a[href*="line.me"]') {
   return evaluate(
     client,
@@ -360,12 +378,11 @@ async function scenarioPaidSession(position = 'electric_awning_ads_final') {
     const expectedFunnelOrder = [
       'hero',
       'trust',
+      'categories',
+      'product_features',
+      'site_assessment',
       'testimonials',
       'portfolio',
-      'risks',
-      'backup_system',
-      'why_us',
-      'site_assessment',
       'process',
       'final',
     ];
@@ -408,24 +425,21 @@ async function scenarioPaidSession(position = 'electric_awning_ads_final') {
           fail(`Mobile must show only the sticky LINE CTA at the top at ${width}px: ${JSON.stringify(mobileTopState)}`);
         }
 
-        await evaluate(client, sessionId, `document.querySelector('[data-funnel-section="final"]').scrollIntoView({ block: 'center' })`);
-        await wait(100);
-        const mobileFinalState = await evaluate(client, sessionId, `(() => {
-          const visible = (element) => {
-            if (!element) return false;
+        for (const section of ['site_assessment', 'final']) {
+          const selector = `[data-analytics-position="electric_awning_ads_${section}"]`;
+          await evaluate(client, sessionId, `document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'center' })`);
+          await wait(100);
+          const visiblePositions = await evaluate(client, sessionId, `Array.from(
+            document.querySelectorAll('[data-analytics-type="line"]')
+          ).filter((element) => {
             const rect = element.getBoundingClientRect();
             const style = getComputedStyle(element);
             return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight &&
               style.display !== 'none' && style.visibility !== 'hidden';
-          };
-          return {
-            stickyVisible: visible(document.querySelector('[data-analytics-position="electric_awning_ads_sticky_mobile"]')),
-            finalVisible: visible(document.querySelector('[data-analytics-position="electric_awning_ads_final"]')),
-            visibleLineCtas: Array.from(document.querySelectorAll('[data-analytics-type="line"]')).filter(visible).length,
-          };
-        })()`);
-        if (mobileFinalState.stickyVisible || !mobileFinalState.finalVisible || mobileFinalState.visibleLineCtas !== 1) {
-          fail(`Mobile final section must replace the sticky LINE CTA at ${width}px: ${JSON.stringify(mobileFinalState)}`);
+          }).map((element) => element.dataset.analyticsPosition)`);
+          if (visiblePositions.length !== 1 || visiblePositions[0] !== `electric_awning_ads_${section}`) {
+            fail(`Mobile ${section} must replace the sticky LINE CTA at ${width}px: ${JSON.stringify(visiblePositions)}`);
+          }
         }
       }
 
@@ -488,7 +502,9 @@ async function scenarioPaidSession(position = 'electric_awning_ads_final') {
         ctaBackground: getComputedStyle(cta).backgroundColor,
         ctaRadius: parseFloat(getComputedStyle(cta).borderTopLeftRadius),
         incorrectLineLabels: Array.from(document.querySelectorAll('[data-analytics-type="line"]'))
-          .filter(el => el.textContent.trim() !== 'สอบถาม-ประเมินราคาฟรี').length,
+          .filter(el => el.textContent.trim() !== (el.dataset.analyticsPosition === 'electric_awning_ads_site_assessment'
+            ? 'ส่งรูปทาง LINE'
+            : 'สอบถาม-ประเมินราคาฟรี')).length,
         excessiveCorners: surfaces.filter(el => parseFloat(getComputedStyle(el).borderTopLeftRadius) > 4).length,
         shadows: surfaces.filter(el => getComputedStyle(el).boxShadow !== 'none').length,
         approvedNativeCtas: Array.from(main.querySelectorAll('section [data-analytics-type="line"]'))
@@ -511,11 +527,9 @@ async function scenarioPaidSession(position = 'electric_awning_ads_final') {
     // capture/bubble listeners have run. The production short link is the
     // contact contract: client analytics must never rewrite it to a line.me
     // URL that can fall back to the generic LINE homepage.
-    const gtmEnabled = await evaluate(
-      client,
-      sessionId,
-      `Array.from(document.scripts).some((script) => script.src.includes('googletagmanager.com'))`,
-    );
+    const gtmEnabled = await hasAnalyticsScript(client, sessionId);
+    const checkAnalyticsEvents = !isLocalBase || gtmEnabled;
+    const failLocalIntake = isLocalBase && position === 'electric_awning_ads_site_assessment';
 
     await evaluate(client, sessionId, `(() => {
       window.__lineNavigations = [];
@@ -523,8 +537,8 @@ async function scenarioPaidSession(position = 'electric_awning_ads_final') {
         const target = event.target instanceof Element ? event.target : null;
         const anchor = target?.closest('a[href*="lin.ee"], a[href*="line.me"]');
         if (!anchor) return;
+        window.__lineNavigations.push({ href: anchor.href, preventedByPage: event.defaultPrevented });
         event.preventDefault();
-        window.__lineNavigations.push(anchor.href);
       });
     })()`);
 
@@ -549,6 +563,7 @@ async function scenarioPaidSession(position = 'electric_awning_ads_final') {
           capture(url, init?.body);
           if (String(url).includes('/api/leads/intake')) {
             window.__leadIntakes.push(JSON.parse(String(init?.body || '{}')));
+            if (${failLocalIntake}) return Promise.reject(new Error('Simulated local intake outage'));
           }
           return originalFetch(input, init);
         };
@@ -562,7 +577,7 @@ async function scenarioPaidSession(position = 'electric_awning_ads_final') {
 
     await clickPhoneLink(client, sessionId);
     let events = await dataLayerEventNames(client, sessionId);
-    if (!events.includes('phone_click')) {
+    if (checkAnalyticsEvents && !events.includes('phone_click')) {
       fail(`Paid session: expected phone_click in dataLayer, got: ${events.join(', ')}`);
     }
 
@@ -588,7 +603,7 @@ async function scenarioPaidSession(position = 'electric_awning_ads_final') {
     }
 
     const lineNavigations = await evaluate(client, sessionId, 'window.__lineNavigations');
-    if (lineNavigations.length !== 1 || lineNavigations[0] !== expectedLineUrl) {
+    if (lineNavigations.length !== 1 || lineNavigations[0].href !== expectedLineUrl || lineNavigations[0].preventedByPage) {
       fail(`Paid session: expected the verified LINE short link without client-side rewriting; got: ${JSON.stringify(lineNavigations)}`);
     }
 
@@ -603,11 +618,11 @@ async function scenarioPaidSession(position = 'electric_awning_ads_final') {
     }
 
     events = await dataLayerEventNames(client, sessionId);
-    if (!events.includes('line_click')) {
+    if (checkAnalyticsEvents && !events.includes('line_click')) {
       fail(`Paid session: expected line_click in dataLayer, got: ${events.join(', ')}`);
     }
 
-    if (position === 'electric_awning_ads_sticky_mobile') {
+    if (checkAnalyticsEvents && position === 'electric_awning_ads_sticky_mobile') {
       const lineClickEvent = await evaluate(
         client,
         sessionId,
@@ -623,13 +638,9 @@ async function scenarioPaidSession(position = 'electric_awning_ads_final') {
       fail(`Paid session: retired survey events must not fire; got: ${events.join(', ')}`);
     }
 
-    // Keep the page alive briefly so GTM can dispatch queued analytics hits
-    // before the isolated browser profile is torn down.
-    // GA4 may batch custom events for a few seconds in production even when
-    // the base page_view is sent immediately.
-    await wait(6000);
-
-    if (gtmEnabled) {
+    if (gtmEnabled && !isLocalBase) {
+      // GA4 can batch custom events before network dispatch.
+      await wait(6000);
       const analyticsDispatches = await evaluate(client, sessionId, 'window.__analyticsDispatches || []');
       const analyticsResources = await evaluate(client, sessionId, `performance.getEntriesByType('resource')
         .map((entry) => entry.name)
@@ -721,19 +732,17 @@ async function scenarioHomepageDirectLine(
         window.__homeLineNavigations.push(anchor.href);
       });
     })()`);
-    await clickLineLink(client, sessionId);
+    await clickLineLink(client, sessionId, '[data-analytics-position="homepage_hero"]');
     await wait(300);
     if (await dialogVisible(client, sessionId)) fail('Homepage LINE click must not open a survey');
     const navigations = await evaluate(client, sessionId, 'window.__homeLineNavigations');
     if (navigations.length !== 1 || navigations[0] !== expectedLineUrl) {
       fail(`Homepage LINE click must preserve the verified short link: ${JSON.stringify(navigations)}`);
     }
+    if (isLocalBase && !(await hasAnalyticsScript(client, sessionId))) return;
     const clicks = await evaluate(client, sessionId,
       `(window.dataLayer || []).filter((entry) => entry?.event === 'line_click' || entry?.[0] === 'event' && entry[1] === 'line_click').map((entry) => entry?.[2] || entry)`);
-    // The nav no longer carries its own LINE CTA, so the first `a[href*="lin.ee"]`
-    // in DOM order is WhyUs2's first mobile-card button (its desktop cards
-    // dropped their CTAs; see src/app/components/section/WhyUs2.tsx).
-    if (clicks.length !== 1 || clicks[0].position !== 'why_us_mobile_safety') {
+    if (clicks.length !== 1 || clicks[0].position !== 'homepage_hero') {
       fail(`Homepage must track one LINE click with its existing position: ${JSON.stringify(clicks.map(e => e.position))}`);
     }
     if (expectedAdKeyword &&
@@ -747,6 +756,7 @@ async function scenarioHomepageDirectLine(
 try {
   await scenarioPaidSession();
   await scenarioPaidSession('electric_awning_ads_sticky_mobile');
+  await scenarioPaidSession('electric_awning_ads_site_assessment');
   await scenarioHomepageDirectLine(
     '/lp/google-ads/retractable-awning?gclid=qa-retractable&ad_kw=retractable_awning&ad_intent=consult',
     'retractable_awning',

@@ -2,7 +2,7 @@
 
 import { CaretLeft, CaretRight, X } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PublicIcon } from '@/components/ui/public';
 import type { ProjectImage } from '@/features/projects/types';
 
@@ -27,24 +27,8 @@ function BeforeBadge({ image }: { image: ProjectImage }) {
 export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
-  const touchX = useRef<number | null>(null);
   const count = images.length;
-
-  const show = useCallback((index: number) => setActive((index + count) % count), [count]);
   const openAt = (index: number) => { setActive(index); setOpen(true); };
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-      if (event.key === 'ArrowRight') show(active + 1);
-      if (event.key === 'ArrowLeft') show(active - 1);
-    };
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = overflow; document.removeEventListener('keydown', onKey); };
-  }, [open, active, show]);
 
   if (count === 0) return null;
   const current = images[active];
@@ -94,44 +78,103 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
       {images[0].caption?.trim() && <p className="mt-2 hidden text-sm text-site-muted md:block">{images[0].caption}</p>}
 
       {open && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={title}
-          className="fixed inset-0 z-[99999] flex flex-col bg-black text-white"
-          onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
-          onTouchEnd={(event) => {
-            const start = touchX.current;
-            const end = event.changedTouches[0]?.clientX;
-            touchX.current = null;
-            if (start === null || end === undefined || Math.abs(end - start) < SWIPE_DISTANCE) return;
-            show(end < start ? active + 1 : active - 1);
-          }}
-        >
-          <div className="flex items-center justify-between p-3 text-sm">
-            <span>{current.type === 'before' ? 'ก่อนติดตั้ง · ' : ''}{active + 1} / {count}</span>
-            <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-white/10" aria-label="ปิด">
-              <PublicIcon icon={X} size={24} />
-            </button>
-          </div>
-          <div className="relative flex min-h-0 flex-1 items-center justify-center px-2" onClick={() => setOpen(false)}>
-            <div className="relative h-full w-full max-w-6xl" onClick={(event) => event.stopPropagation()}>
-              <Image src={current.original_size} alt={altFor(current, title, active)} fill sizes="100vw" className="object-contain" />
-            </div>
-            {count > 1 && (
-              <>
-                <button type="button" onClick={(event) => { event.stopPropagation(); show(active - 1); }} className="absolute left-2 rounded-full bg-white/10 p-3 hover:bg-white/20" aria-label="รูปก่อนหน้า">
-                  <PublicIcon icon={CaretLeft} size={24} />
-                </button>
-                <button type="button" onClick={(event) => { event.stopPropagation(); show(active + 1); }} className="absolute right-2 rounded-full bg-white/10 p-3 hover:bg-white/20" aria-label="รูปถัดไป">
-                  <PublicIcon icon={CaretRight} size={24} />
-                </button>
-              </>
-            )}
-          </div>
-          <p className="min-h-12 px-4 py-3 text-center text-sm text-white/85">{current.caption?.trim() ?? ''}</p>
-        </div>
+        <ProjectPhotoDialog images={images} title={title} active={active} onSelect={setActive} onClose={() => setOpen(false)} />
       )}
     </div>
+  );
+}
+
+export function ProjectGalleryPreview({ images, title, children }: ProjectGalleryProps & { children: ReactNode }) {
+  const [active, setActive] = useState<number | null>(null);
+  return (
+    <div
+      className="[&_button[data-gallery-index]]:cursor-pointer [&_button[data-gallery-index]:focus-visible]:outline-2 [&_button[data-gallery-index]:focus-visible]:-outline-offset-2 [&_button[data-gallery-index]:focus-visible]:outline-site-focus"
+      onClick={(event) => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest<HTMLButtonElement>('button[data-gallery-index]');
+        if (!button) return;
+        button.focus({ preventScroll: true });
+        setActive(Number(button.dataset.galleryIndex));
+      }}
+    >
+      {children}
+      {active !== null && (
+        <ProjectPhotoDialog images={images} title={title} active={active} onSelect={setActive} onClose={() => setActive(null)} />
+      )}
+    </div>
+  );
+}
+
+type ProjectPhotoDialogProps = ProjectGalleryProps & {
+  active: number;
+  onSelect: (index: number) => void;
+  onClose: () => void;
+};
+
+function ProjectPhotoDialog({ images, title, active, onSelect, onClose }: ProjectPhotoDialogProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const touchX = useRef<number | null>(null);
+  const count = images.length;
+  const current = images[active];
+  const show = (index: number) => onSelect((index + count) % count);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    const trigger = document.activeElement;
+    const overflow = document.body.style.overflow;
+    element.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      element.close();
+      document.body.style.overflow = overflow;
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={title}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-black p-0 text-white open:flex"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onKeyDown={(event) => {
+        if (count < 2) return;
+        if (event.key === 'ArrowRight') show(active + 1);
+        if (event.key === 'ArrowLeft') show(active - 1);
+      }}
+      onTouchCancel={() => { touchX.current = null; }}
+      onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
+      onTouchEnd={(event) => {
+        const start = touchX.current;
+        const end = event.changedTouches[0]?.clientX;
+        touchX.current = null;
+        if (start === null || end === undefined || Math.abs(end - start) < SWIPE_DISTANCE) return;
+        show(end < start ? active + 1 : active - 1);
+      }}
+    >
+      <div className="flex items-center justify-between p-3 text-sm">
+        <span aria-live="polite">{current.type === 'before' ? 'ก่อนติดตั้ง · ' : ''}{active + 1} / {count}</span>
+        <button type="button" onClick={onClose} className="rounded-full p-2 hover:bg-white/10" aria-label="ปิด">
+          <PublicIcon icon={X} size={24} />
+        </button>
+      </div>
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-2" onClick={onClose}>
+        <div className="relative h-full w-full max-w-6xl" onClick={(event) => event.stopPropagation()}>
+          <Image src={current.original_size} alt={altFor(current, title, active)} fill sizes="100vw" className="object-contain" />
+        </div>
+        {count > 1 && (
+          <>
+            <button type="button" onClick={(event) => { event.stopPropagation(); show(active - 1); }} className="absolute left-2 rounded-full bg-white/10 p-3 hover:bg-white/20" aria-label="รูปก่อนหน้า">
+              <PublicIcon icon={CaretLeft} size={24} />
+            </button>
+            <button type="button" onClick={(event) => { event.stopPropagation(); show(active + 1); }} className="absolute right-2 rounded-full bg-white/10 p-3 hover:bg-white/20" aria-label="รูปถัดไป">
+              <PublicIcon icon={CaretRight} size={24} />
+            </button>
+          </>
+        )}
+      </div>
+      <p className="min-h-12 px-4 py-3 text-center text-sm text-white/85">{current.caption?.trim() ?? ''}</p>
+    </dialog>
   );
 }

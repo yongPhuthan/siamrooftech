@@ -12,10 +12,11 @@ const args = new Map(
 
 const baseUrl = String(args.get('base') || process.env.ADS_QA_BASE_URL || 'http://localhost:3000');
 const canonicalHost = String(args.get('host') || process.env.ADS_QA_HOST || 'www.siamrooftech.com');
-const canonicalOrigin = `https://${canonicalHost}`;
+const canonicalUrl = new URL(String(args.get('canonical-origin') || `https://${canonicalHost}`));
+const canonicalOrigin = canonicalUrl.origin;
 const headers = {
-  host: canonicalHost,
-  'x-forwarded-proto': 'https',
+  host: canonicalUrl.host,
+  'x-forwarded-proto': canonicalUrl.protocol.slice(0, -1),
 };
 
 const failures = [];
@@ -151,44 +152,52 @@ await checkPage({
   orderedText: [
     'data-funnel-section="hero"',
     'data-funnel-section="trust"',
+    'data-funnel-section="categories"',
+    'data-funnel-section="product_features"',
+    'data-funnel-section="site_assessment"',
     'data-funnel-section="testimonials"',
     'data-funnel-section="portfolio"',
-    'data-funnel-section="risks"',
-    'data-funnel-section="backup_system"',
-    'data-funnel-section="why_us"',
-    'data-funnel-section="site_assessment"',
     'data-funnel-section="process"',
     'data-funnel-section="final"',
   ],
   shouldInclude: [
     'data-landing-page="google-ads-electric-awning"',
-    'กันสาดไฟฟ้าที่ลูกค้าวางใจ ตั้งแต่มอเตอร์จนถึงระบบไฟฟ้า',
-    'กันสาดไฟฟ้าขนาดเท่ากัน อาจใช้ระบบไม่เหมือนกัน',
-    'ต้องการใช้งานสำรองเมื่อไฟดับหรือไม่',
-    'มีมือหมุนสำรองไว้เมื่อไฟฟ้าขัดข้อง',
-    'ระบบไฟฟ้า–มือหมุน',
-    'ใช้มือหมุนได้เฉพาะระบบที่ออกแบบมารองรับ',
+    'สำหรับพื้นที่ของคุณ',
+    'จุดเด่นของกันสาดไฟฟ้า',
+    'กันสาดไฟฟ้าควบคุมด้วยรีโมท',
+    'เพิ่มร่มเงาให้มุมนั่งเล่นนอกบ้าน',
+    'ช่วยบังฝนบริเวณหน้าบ้าน',
+    'แขนพับและจุดยึด',
+    'กันสาดพับเก็บได้ที่มาพร้อมการรับประกันงานติดตั้ง',
+    'จุดยึดกับผนังหรือคาน',
+    'โครงกันสาดเหนือที่จอดรถ',
+    'ผ้าใบกันสาด เลือกให้ทนแดดและสีซีดช้า',
+    'ภาพความเสียหายจริง',
+    'เปลี่ยนมอเตอร์ตัวใหม่ให้เมื่อเข้าเงื่อนไขประกัน',
+    '/feature-remote-control.webp',
+    '/feature-outdoor-shade.webp',
+    '/feature-rain-runoff.webp',
+    '/feature-folding-arm.webp',
+    '/care-steel-beam-mount.webp',
+    '/care-carport-structure.webp',
+    '/care-fabric-seams.webp',
+    'ส่งรูปทาง LINE',
     'electric_awning_ads_hero',
     'electric_awning_ads_site_assessment',
     'electric_awning_ads_final',
     'electric_awning_ads_sticky_mobile',
-    // Credibility and risk-proof sections.
     'ไว้ใจสยามรูฟเทค',
-    'เราผ่านประสบการณ์ติดตั้งกันสาดไฟฟ้า กันสาดพับได้มาหลายรูปแบบ',
-    'ความเสี่ยงจากกันสาดคุณภาพต่ำและการติดตั้งที่ไม่ได้มาตรฐาน',
     'นัดลงพื้นที่สำรวจ',
-    // WhyUs (LP-native "solution" step, four cards).
-    'ความมั่นใจที่มาพร้อมกันสาดไฟฟ้าทุกชุด',
-    'โครงสร้างที่ผ่านการยึดอย่างถูกวิธี',
-    'เดินระบบไฟฟ้าร่วมกับแหล่งจ่ายไฟบ้านอย่างปลอดภัย',
-    'ออกแบบและติดตั้งมาแล้วหลากหลายรูปแบบหน้างาน',
-    'รับประกันมอเตอร์ 2 ปี เสีย เปลี่ยนใหม่ ไม่ซ่อม',
     'สอบถาม-ประเมินราคาฟรี',
-    'ภาพประกอบเพื่ออธิบายระบบ',
-    'ผลงานติดตั้งจริง',
-    'กันสาดไฟฟ้าสำหรับ บ้าน คาเฟ่ และสำนักงาน',
+    'id="awning-projects"',
+    'ตัวอย่างงานติดตั้งกันสาดไฟฟ้า',
+    'electric_awning_ads_project_gallery_more',
+    'href="/projects"',
   ],
   shouldNotInclude: [
+    'data-funnel-section="risks"',
+    'data-funnel-section="backup_system"',
+    'data-funnel-section="why_us"',
     'electric_awning_ads_control_choice',
     'electric_awning_ads_risk_proof',
     // Retired positions: the testimonial CTA, the LP-native WhyUs CTA, and the
@@ -226,6 +235,20 @@ await checkPage({
     'แพงกว่า 20-30%',
     'ลมระดับ 8',
   ],
+});
+
+await checkPage({
+  path: '/lp/chatgpt-ads/electric-awning',
+  canonical: `${canonicalOrigin}/services/electric-retractable-awning`,
+  robots: 'noindex, follow',
+  orderedText: [
+    'data-funnel-section="portfolio"',
+    'data-funnel-section="risks"',
+    'data-funnel-section="why_us"',
+    'data-funnel-section="site_assessment"',
+  ],
+  shouldInclude: ['data-landing-page="chatgpt-ads-electric-awning"', 'chatgpt_electric_awning_site_assessment'],
+  shouldNotInclude: ['data-funnel-section="categories"', 'data-funnel-section="product_features"', 'id="awning-projects"', 'ส่งรูปทาง LINE'],
 });
 
 // --- Retractable/manual Google Ads landing page ------------------------------

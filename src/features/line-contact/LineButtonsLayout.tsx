@@ -25,6 +25,9 @@ export default function LineButtonsLayout() {
     const blockers = Array.from(
       document.querySelectorAll<HTMLElement>('[data-floating-cta-blocker]'),
     );
+    const mobileBlockers = blockers.filter(
+      (blocker) => blocker.dataset.floatingCtaBlocker === 'mobile',
+    );
 
     if (!start || !stop) {
       setShowAdLandingDesktopButton(false);
@@ -46,7 +49,9 @@ export default function LineButtonsLayout() {
       setShowAdLandingDesktopButton(
         hasPassedHero && !inlineCtaIsVisible && !finalCtaIsVisible,
       );
-      setShowAdLandingMobileButton(!finalCtaIsVisible);
+      setShowAdLandingMobileButton(
+        !finalCtaIsVisible && !mobileBlockers.some(isInViewport),
+      );
     };
 
     updateVisibility();

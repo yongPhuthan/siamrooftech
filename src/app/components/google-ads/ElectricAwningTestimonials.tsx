@@ -38,12 +38,12 @@ export function ElectricAwningTestimonials() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold leading-tight text-neutral-900 sm:text-4xl">
-            กันสาดไฟฟ้า
+            สยามรูฟเทค กันสาดไฟฟ้า
             <br />
-            ไว้ใจสยามรูฟเทค
+
           </h2>
           <p className="mt-4 text-left text-base leading-8 text-neutral-600 sm:text-center sm:text-lg">
-            เราผ่านประสบการณ์ติดตั้งกันสาดไฟฟ้า กันสาดพับได้มาหลายรูปแบบ
+            ด้วยประสบการณ์ติดตั้งกันสาดไฟฟ้า กันสาดพับได้มาหลายรูปแบบ
             ทำให้เราเข้าใจถึงปัญหาและมีประสบการณ์ในการติดตั้งกันสาดไฟฟ้าในพื้นผิวหน้างานรูปแบบต่างๆ
             งานติดตั้งทุกงานของเราจึงคำนึงถึงความปลอดภัยและปิดทุกความเสี่ยงที่อาจเกิดขึ้นจากการติดตั้งกันสาดไฟฟ้าในพื้นที่ของคุณ
           </p>
