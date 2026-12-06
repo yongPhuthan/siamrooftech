@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { RetractableAwningAdsLanding } from '@/app/components/google-ads/RetractableAwningAdsLanding';
 import HomePageContent from '@/app/components/HomePageContent';
+import { getRetractableAwningAd } from '@/lib/layout-config';
 import { canonicalUrl } from '@/lib/seo-config';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,7 @@ type PageProps = { searchParams: Promise<{ ad_kw?: string | string[] }> };
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const { ad_kw } = await searchParams;
-  if (ad_kw !== 'manual_awning') return generalMetadata;
+  if (!getRetractableAwningAd(ad_kw)) return generalMetadata;
 
   return {
     ...generalMetadata,
@@ -35,5 +36,6 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 
 export default async function RetractableAwningGoogleAdsLandingPage({ searchParams }: PageProps) {
   const { ad_kw } = await searchParams;
-  return ad_kw === 'manual_awning' ? <RetractableAwningAdsLanding /> : <HomePageContent />;
+  const ad = getRetractableAwningAd(ad_kw);
+  return ad ? <RetractableAwningAdsLanding {...ad} /> : <HomePageContent />;
 }

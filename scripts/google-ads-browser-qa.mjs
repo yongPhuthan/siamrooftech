@@ -702,9 +702,11 @@ async function scenarioDirectLine(
   path = '/?gclid=qa-home-survey',
   expectedAdKeyword,
 ) {
-  const manual = expectedAdKeyword === 'manual_awning';
-  const rootSelector = manual ? '[data-landing-page="google-ads-manual-awning"]' : '[data-page-content="homepage"]';
-  const position = manual ? 'manual_awning_ads_hero' : 'homepage_hero';
+  const adLanding = ['manual_awning', 'retractable_awning'].includes(expectedAdKeyword);
+  const rootSelector = adLanding
+    ? `[data-landing-page="google-ads-${expectedAdKeyword.replace('_', '-')}"]`
+    : '[data-page-content="homepage"]';
+  const position = adLanding ? `${expectedAdKeyword}_ads_hero` : 'homepage_hero';
   const label = 'สอบถาม-ประเมินราคาฟรี';
   await withFreshBrowser(async (client, sessionId) => {
     await navigateTo(client, sessionId, path);
@@ -716,7 +718,7 @@ async function scenarioDirectLine(
     if (!hasExpectedLanding) {
       fail(`Expected landing page is missing at ${path}`);
     }
-    const lineButtons = await evaluate(client, sessionId, `Array.from(document.querySelectorAll(${JSON.stringify(manual ? `a[data-analytics-position="${position}"]` : 'a[href*="lin.ee"]')})).map(el => ({
+    const lineButtons = await evaluate(client, sessionId, `Array.from(document.querySelectorAll(${JSON.stringify(adLanding ? `a[data-analytics-position="${position}"]` : 'a[href*="lin.ee"]')})).map(el => ({
       label: el.textContent.trim(),
       radius: parseFloat(getComputedStyle(el).borderTopLeftRadius),
       background: getComputedStyle(el).backgroundColor,

@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { Buildings, CloudSun, GearSix, MapPin, Medal, Ruler, SunDim, Wall } from '@phosphor-icons/react/dist/ssr';
 import { ProjectShowcaseSection } from '@/app/components/projects/ProjectShowcase';
 import { listPublishedProjects } from '@/features/projects/server/repository';
+import type { RetractableAwningAd } from '@/lib/layout-config';
 import { getProjectPath } from '@/lib/project-url';
 import { AwningFaq, AwningFinal, AwningHero, AwningTrust, AwningTrustedBy } from './AwningLandingSections';
 import { ElectricAwningProcess, electricAwningProcessSteps } from './ElectricAwningProcess';
@@ -9,7 +10,6 @@ import { ProjectProofFallback } from './ElectricAwningProjectProof';
 import { AwningCare, AwningCategories, AwningFeatures, awningInstallationCare, electricAwningFeatures } from './ElectricAwningSiteOverview';
 import { ElectricAwningTestimonials } from './ElectricAwningTestimonials';
 
-const position = 'manual_awning_ads';
 const features = [
   {
     ...electricAwningFeatures[0],
@@ -94,12 +94,12 @@ async function RetractableAwningProjectShowcase() {
   );
 }
 
-export function RetractableAwningAdsLanding() {
+export function RetractableAwningAdsLanding({ landingPage, position }: RetractableAwningAd) {
   return (
-    <main data-site-theme data-landing-page="google-ads-manual-awning"
+    <main data-site-theme data-landing-page={landingPage}
       className="min-w-0 bg-white font-heading text-neutral-900 [--font-body:var(--font-heading)] [--font-sans:var(--font-heading)]">
       <AwningHero position={position} eyebrow="สำหรับบ้าน ทาวน์โฮม ร้านค้า และธุรกิจ"
-        title="รับออกแบบและติดตั้งกันสาดพับได้ "
+        title="รับออกแบบและติดตั้งกันสาดพับได้"
         copy="กันสาดพับได้สำหรับบ้านเดี่ยว-ทาวน์โฮม คาเฟ่ และสำนักงาน ใส่ใจตั้งแต่พื้นผิวหน้างานจนถึงติดตั้งพร้อมการรับประกันหลังใช้งาน"
         ctaLabel="สอบถาม-ประเมินราคาฟรี"
         image="https://assets.siamrooftech.com/original/90640f151a597617-5ab93407.webp"
@@ -108,7 +108,7 @@ export function RetractableAwningAdsLanding() {
       <AwningTrust items={trust} />
       <AwningCategories product="กันสาดพับได้" />
       <AwningFeatures title="กันสาดพับได้ที่ตอบโจทย์พื้นที่ของคุณ" items={features} />
-      <AwningCare heading="กันสาดพับเก็บได้ที่มาพร้อมการรับประกันงานติดตั้ง" intro="ให้ Siamrooftech ดูแลกันสาดไฟฟ้าของคุณ ตั้งแต่เริ่มต้นสำรวจหน้างานและการติดตั้งไปจนถึงหลังการขาย เพื่อให้แน่ใจว่าหน้างานของลูกค้าจะได้รับการดูแลอย่างครบวงจรและหลีกเลี่ยงปัญหาต่างๆที่อาจจะเกิดขึ้น" items={care} />
+      <AwningCare heading="กันสาดพับเก็บได้ที่มาพร้อมการรับประกันงานติดตั้ง" intro="ให้ Siamrooftech ดูแลกันสาดพับได้ของคุณ ตั้งแต่เริ่มต้นสำรวจหน้างานและการติดตั้งไปจนถึงหลังการขาย เพื่อให้แน่ใจว่าหน้างานของลูกค้าจะได้รับการดูแลอย่างครบวงจรและหลีกเลี่ยงปัญหาต่างๆที่อาจจะเกิดขึ้น" items={care} />
       <div data-funnel-section="testimonials">
         <ElectricAwningTestimonials title="ประสบการณ์ติดตั้งกันสาดของสยามรูฟเทค"
           copy="ทีมติดตั้งกันสาดให้ทั้งบ้านพักอาศัยและร้านค้า แต่ละงานเริ่มจากดูพื้นที่ใช้งานและโครงสร้างที่รองรับจุดยึด" />

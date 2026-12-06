@@ -51,3 +51,15 @@ export function hidesSiteChrome(pathname: string | null | undefined): boolean {
 export function getLineCtaPositions(pathname: string | null | undefined): LineCtaPositions {
   return (pathname && AD_LANDING_POSITIONS[pathname]) || DEFAULT_POSITIONS;
 }
+
+const RETRACTABLE_AWNING_ADS = {
+  retractable_awning: { position: 'retractable_awning_ads', landingPage: 'google-ads-retractable-awning' },
+  manual_awning: { position: 'manual_awning_ads', landingPage: 'google-ads-manual-awning' },
+} as const;
+
+export type RetractableAwningAd = (typeof RETRACTABLE_AWNING_ADS)[keyof typeof RETRACTABLE_AWNING_ADS];
+
+export function getRetractableAwningAd(keyword: string | string[] | undefined): RetractableAwningAd | undefined {
+  const value = Array.isArray(keyword) && keyword.length === 1 ? keyword[0] : keyword;
+  if (value === 'manual_awning' || value === 'retractable_awning') return RETRACTABLE_AWNING_ADS[value];
+}
