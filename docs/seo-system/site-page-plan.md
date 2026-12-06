@@ -147,7 +147,7 @@ ART-02 และ ART-03 จะมี brief และเนื้อหาแย�
 | URL / pattern | สถานะการสร้าง | Sitemap | เหตุผล / หลักฐาน |
 | --- | --- | --- | --- |
 | `/lp/google-ads/electric-awning` | สร้างแล้วใน repo | ห้ามเพิ่ม | [Ads page](../../src/app/lp/google-ads/electric-awning/page.tsx) มี `noindex` และ canonical ไปหน้าบริการ |
-| `/lp/google-ads/retractable-awning` | สร้างแล้วใน repo | ห้ามเพิ่ม | [Ads page](../../src/app/lp/google-ads/retractable-awning/page.tsx) มี `noindex` และ canonical ไป Home |
+| `/lp/google-ads/retractable-awning` | สร้างแล้วใน repo | ห้ามเพิ่ม | [Ads page](../../src/app/lp/google-ads/retractable-awning/page.tsx) ใช้ `noindex` ทุกทางเข้า ดราฟกันสาดพับได้ทั้งสองระบบเมื่อ `ad_kw=manual_awning` มี canonical ไป `/services/retractable-awning` ส่วนทางเข้าทั่วไป canonical ไป Home |
 | `/lp/google-ads/{...slug}` | มี template / รอยืนยันรายการจริง | ห้ามเพิ่ม | [Ads template](../../src/app/lp/google-ads/[...slug]/page.tsx) ใช้ canonical ไปหน้าบริการ; นโยบาย registry ไม่ใส่ variant สำหรับโฆษณา |
 | `/admin` | สร้างแล้วใน repo | ห้ามเพิ่ม | งานหลังบ้าน |
 | `/admin/projects` | สร้างแล้วใน repo | ห้ามเพิ่ม | จัดการผลงาน |

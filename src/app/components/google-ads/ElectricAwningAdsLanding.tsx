@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Suspense } from 'react';
 import {
-  CaretDown,
   CheckCircle,
   Clock,
   GearSix,
@@ -11,7 +10,6 @@ import {
   Medal,
   PlugCharging,
   Power,
-  Question,
   Ruler,
   ShieldCheck,
   Stack,
@@ -26,11 +24,10 @@ import { ElectricAwningRiskProof } from '@/app/components/google-ads/ElectricAwn
 import { ElectricAwningProcess } from '@/app/components/google-ads/ElectricAwningProcess';
 import { ElectricAwningSiteOverview } from '@/app/components/google-ads/ElectricAwningSiteOverview';
 import { ChatgptProjectProofs, GoogleAdsProjectShowcase, ProjectProofFallback } from '@/app/components/google-ads/ElectricAwningProjectProof';
-import TrustedBy from '@/app/components/section/TrustedBy';
 import { canonicalUrl } from '@/lib/seo-config';
-import EndSection from '@/app/components/section/EndSection';
-import FinalCTASection from '@/components/site/FinalCTASection';
 import { PublicContainer } from '@/components/ui/public';
+
+import { AwningFaq, AwningFinal, AwningHero, AwningTrust, AwningTrustedBy } from './AwningLandingSections';
 
 const CANONICAL_PATH = '/services/electric-retractable-awning';
 
@@ -58,6 +55,22 @@ export const electricAwningAdsMetadata: Metadata = {
     ],
   },
 };
+
+const electricHero = {
+  eyebrow: "กันสาดไฟฟ้าสำหรับบ้าน ทาวน์โฮม ร้านค้า และธุรกิจ",
+  title: "บริการออกแบบ-ผลิตและติดตั้งกันสาดไฟฟ้า กันสาดอัตโนมัติ",
+  copy: "สำหรับบ้านเดี่ยว-ทาวน์โฮม คาเฟ่ และสำนักงาน ใส่ใจตั้งแต่พื้นผิวหน้างานจนถึงมอเตอร์และระบบไฟฟ้าทดสอบก่อนส่งมอบ พร้อมรับประกันมอเตอร์ 2 ปีเต็ม",
+  ctaLabel: "สอบถาม-ประเมินราคาฟรี",
+  image: "https://assets.siamrooftech.com/original/90640f151a597617-5ab93407.webp",
+  alt: "ผลงานติดตั้งกันสาดไฟฟ้าสำหรับบ้านพักอาศัยของ Siamrooftech",
+};
+
+const electricTrust = [
+  { icon: Medal, value: '10+ ปี', label: 'ประสบการณ์งานผลิตและติดตั้งกันสาด' },
+  { icon: Buildings, value: 'บ้าน · คาเฟ่ · สำนักงาน', label: 'กันสาดไฟฟ้าสำหรับ หน้างานหลากหลายรูปแบบ' },
+  { icon: MapPin, value: 'ประเมินราคาฟรี', label: 'พื้นที่ให้บริการ กรุงเทพ และปริมณฑล' },
+  { icon: ShieldCheck, value: 'รับประกันมอเตอร์กันสาด 2 ปี', label: 'เสีย เปลี่ยนใหม่ ไม่ซ่อม ตามเงื่อนไขบริษัท' },
+];
 
 const faqItems = [
   {
@@ -162,79 +175,12 @@ export function ElectricAwningAdsLanding({ source }: { source: ElectricAwningAdS
       data-landing-page={landingPage}
       className={`min-w-0 bg-white text-neutral-900${source === 'google-ads' ? ' font-heading [--font-body:var(--font-heading)] [--font-sans:var(--font-heading)]' : ''}`}
     >
-      <section data-floating-cta-start data-funnel-section="hero" className="relative bg-white font-heading">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16 lg:px-8 lg:py-20">
-          <div className="text-center md:text-left">
-            {/* Mobile hides the shared navbar entirely (see Navigation.tsx),
-                so this is the only brand identity a mobile visitor sees. */}
-            <p className="text-base font-black tracking-tight text-site-brand-strong md:hidden">สยามรูฟเทค</p>
-            <p className="mt-3 text-sm font-bold text-neutral-900 md:mt-0">กันสาดไฟฟ้าสำหรับบ้าน ทาวน์โฮม ร้านค้า และธุรกิจ</p>
-            <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-black leading-[1.12] tracking-tight text-neutral-900 sm:text-5xl md:mx-0 lg:text-6xl">
-              บริการออกแบบ-ผลิตและติดตั้งกันสาดไฟฟ้า กันสาดอัตโนมัติ
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-neutral-600 md:mx-0">
-              สำหรับบ้านเดี่ยว-ทาวน์โฮม คาเฟ่ และสำนักงาน ใส่ใจตั้งแต่พื้นผิวหน้างานจนถึงมอเตอร์และระบบไฟฟ้าทดสอบก่อนส่งมอบ พร้อมรับประกันมอเตอร์ 2 ปีเต็ม
-            </p>
-            <div className="mt-5 flex flex-col items-center gap-3 md:mt-8 md:items-start">
-              <div className="hidden md:block">
-                <AdsLineCta
-                  analyticsPosition={`${position}_hero`}
-                  label="สอบถาม-ประเมินราคาฟรี"
-                  tone="monochrome"
-                />
-              </div>
-              {/* <p className="flex items-center justify-center gap-2 text-sm text-neutral-600 md:justify-start">
-                <CheckCircle aria-hidden="true" className="h-5 w-5 text-neutral-900" />
-                ส่งรูปพื้นที่ จังหวัด หน้ากว้าง และระยะยื่นโดยประมาณ
-              </p> */}
-            </div>
-          </div>
-
-          <figure className="overflow-hidden bg-neutral-100">
-            <Image
-              src="https://assets.siamrooftech.com/original/90640f151a597617-5ab93407.webp"
-              alt="ผลงานติดตั้งกันสาดไฟฟ้าสำหรับบ้านพักอาศัยของ Siamrooftech"
-              width={1200}
-              height={900}
-              priority
-              fetchPriority="high"
-              sizes="(max-width: 1024px) 100vw, 48vw"
-              className="aspect-[4/3] w-full object-cover"
-            />
-            {/* <figcaption className="border-b border-neutral-300 bg-white py-4">
-              <p className="text-xs font-bold text-neutral-900">ผลงานจริง · บ้านพักอาศัย กรุงเทพฯ</p>
-              <p className="mt-1 text-sm font-semibold text-neutral-800">ระบบมอเตอร์ไฟฟ้า ขนาด 2.6 × 2 เมตร</p>
-            </figcaption> */}
-          </figure>
-        </div>
-      </section>
-           <section className="border-b border-neutral-300 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
-          <TrustedBy animated />
-        </div>
-      </section>
-
-      <section data-funnel-section="trust" aria-label="ข้อมูลบริการ" className="border-y border-neutral-300 bg-white font-heading">
-        <PublicContainer width="wide" className={source === 'chatgpt-ads' ? 'px-0 sm:px-0 lg:px-0' : undefined}>
-          <div className="grid grid-cols-2 gap-px bg-neutral-200 lg:grid-cols-4">
-            {[
-              { icon: Medal, value: '10+ ปี', label: 'ประสบการณ์งานผลิตและติดตั้งกันสาด' },
-              { icon: Buildings, value: 'บ้าน · คาเฟ่ · สำนักงาน', label: 'กันสาดไฟฟ้าสำหรับ หน้างานหลากหลายรูปแบบ' },
-              { icon: MapPin, value: 'ประเมินราคาฟรี', label: 'พื้นที่ให้บริการ กรุงเทพ และปริมณฑล' },
-              { icon: ShieldCheck, value: 'รับประกันมอเตอร์กันสาด 2 ปี', label: 'เสีย เปลี่ยนใหม่ ไม่ซ่อม ตามเงื่อนไขบริษัท' },
-            ].map(({ icon: Icon, value, label }) => (
-              <div key={value} className="bg-white px-4 py-6 text-center">
-                <Icon aria-hidden="true" className="mx-auto h-6 w-6 text-neutral-700" />
-                <p className="mt-2 text-lg font-black text-neutral-900">{value}</p>
-                <p className="mt-1 text-sm text-neutral-600">{label}</p>
-              </div>
-            ))}
-          </div>
-        </PublicContainer>
-      </section>
+      <AwningHero position={position} {...electricHero} />
+      <AwningTrustedBy />
+      <AwningTrust items={electricTrust} compact={source === 'chatgpt-ads'} />
 
       {source === 'google-ads' ? (
-        <ElectricAwningSiteOverview analyticsPosition={`${position}_site_assessment`} />
+        <ElectricAwningSiteOverview />
       ) : null}
 
 
@@ -253,49 +199,9 @@ export function ElectricAwningAdsLanding({ source }: { source: ElectricAwningAdS
         <ElectricAwningProcess />
       </div>
 
-      <section id="faq" aria-label="คำถามที่พบบ่อยเกี่ยวกับกันสาดไฟฟ้า" className="border-b border-neutral-300 bg-neutral-50">
-        <PublicContainer width="wide" className={`py-14 lg:py-20${source === 'chatgpt-ads' ? ' max-w-4xl' : ''}`}>
-          <div className="mx-auto max-w-3xl text-center [&>div]:mx-auto [&_svg]:mx-auto">
-            <AdsSectionHeading
-              tone="monochrome"
-              icon={Question}
-              eyebrow=""
-              title="คำถามที่พบบ่อย"
-              copy=""
-            />
-          </div>
-          <div className="mt-10 divide-y divide-neutral-300 border-y border-neutral-300 bg-white">
-            {faqItems.map(({ question, answer }) => (
-              <details key={question} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 text-left text-base font-bold text-neutral-900 marker:content-none sm:px-6 sm:text-lg">
-                  <span>{question}</span>
-                  <CaretDown
-                    aria-hidden="true"
-                    className="h-5 w-5 shrink-0 text-neutral-600 transition-transform duration-200 group-open:rotate-180"
-                  />
-                </summary>
-                <div className="border-t border-neutral-200 px-5 pb-5 pt-4 text-sm leading-7 text-neutral-600 sm:px-6 sm:text-base">
-                  <p className={source === 'google-ads' ? 'max-w-3xl' : undefined}>{answer}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </PublicContainer>
-      </section>
+      <AwningFaq product="กันสาดไฟฟ้า" items={faqItems} compact={source === 'chatgpt-ads'} />
 
-      <div data-funnel-section="final" className="mx-auto bg-gradient-to-br from-gray-100 to-gray-200">
-        <div data-floating-cta-stop>
-          <FinalCTASection
-            compactLineButton
-            containerWidth={source === 'google-ads' ? 'wide' : 'page'}
-            analyticsPosition={`${position}_final`}
-            title="ต้องการกันสาดไฟฟ้า"
-            subtitle="สำหรับบ้าน ร้านค้า หรือสำนักงานของคุณ?"
-            serviceAreaText="บริการสำรวจและติดตั้งในกรุงเทพฯ นนทบุรี และปทุมธานี • ประสบการณ์กว่า 10 ปี"
-          />
-        </div>
-        <EndSection />
-      </div>
+      <AwningFinal position={position} title="ต้องการกันสาดไฟฟ้า" compact={source === 'chatgpt-ads'} />
     </main>
   );
 }

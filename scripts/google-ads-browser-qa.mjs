@@ -698,29 +698,33 @@ async function scenarioUtmOnlySession() {
   });
 }
 
-async function scenarioHomepageDirectLine(
+async function scenarioDirectLine(
   path = '/?gclid=qa-home-survey',
   expectedAdKeyword,
 ) {
+  const manual = expectedAdKeyword === 'manual_awning';
+  const rootSelector = manual ? '[data-landing-page="google-ads-manual-awning"]' : '[data-page-content="homepage"]';
+  const position = manual ? 'manual_awning_ads_hero' : 'homepage_hero';
+  const label = 'สอบถาม-ประเมินราคาฟรี';
   await withFreshBrowser(async (client, sessionId) => {
     await navigateTo(client, sessionId, path);
-    const isHomepageExperience = await evaluate(
+    const hasExpectedLanding = await evaluate(
       client,
       sessionId,
-      `!!document.querySelector('[data-page-content="homepage"]')`,
+      `!!document.querySelector(${JSON.stringify(rootSelector)})`,
     );
-    if (!isHomepageExperience) {
-      fail(`Homepage experience is missing at ${path}`);
+    if (!hasExpectedLanding) {
+      fail(`Expected landing page is missing at ${path}`);
     }
-    const lineButtons = await evaluate(client, sessionId, `Array.from(document.querySelectorAll('a[href*="lin.ee"]')).map(el => ({
+    const lineButtons = await evaluate(client, sessionId, `Array.from(document.querySelectorAll(${JSON.stringify(manual ? `a[data-analytics-position="${position}"]` : 'a[href*="lin.ee"]')})).map(el => ({
       label: el.textContent.trim(),
       radius: parseFloat(getComputedStyle(el).borderTopLeftRadius),
       background: getComputedStyle(el).backgroundColor,
       nestedButton: !!el.querySelector('button'),
     }))`);
-    if (!lineButtons.length || lineButtons.some(button => button.label !== 'สอบถาม-ประเมินราคาฟรี' ||
+    if (!lineButtons.length || lineButtons.some(button => button.label !== label ||
       button.radius > 4 || button.background !== 'rgb(1, 178, 2)' || button.nestedButton)) {
-      fail(`Homepage LINE buttons should share green low-radius styling and the approved label: ${JSON.stringify(lineButtons)}`);
+      fail(`Landing page LINE buttons should share green low-radius styling and the approved label: ${JSON.stringify(lineButtons)}`);
     }
     await evaluate(client, sessionId, `(() => {
       window.__homeLineNavigations = [];
@@ -732,23 +736,23 @@ async function scenarioHomepageDirectLine(
         window.__homeLineNavigations.push(anchor.href);
       });
     })()`);
-    await clickLineLink(client, sessionId, '[data-analytics-position="homepage_hero"]');
+    await clickLineLink(client, sessionId, `[data-analytics-position="${position}"]`);
     await wait(300);
-    if (await dialogVisible(client, sessionId)) fail('Homepage LINE click must not open a survey');
+    if (await dialogVisible(client, sessionId)) fail('Landing page LINE click must not open a survey');
     const navigations = await evaluate(client, sessionId, 'window.__homeLineNavigations');
     if (navigations.length !== 1 || navigations[0] !== expectedLineUrl) {
-      fail(`Homepage LINE click must preserve the verified short link: ${JSON.stringify(navigations)}`);
+      fail(`Landing page LINE click must preserve the verified short link: ${JSON.stringify(navigations)}`);
     }
     if (isLocalBase && !(await hasAnalyticsScript(client, sessionId))) return;
     const clicks = await evaluate(client, sessionId,
       `(window.dataLayer || []).filter((entry) => entry?.event === 'line_click' || entry?.[0] === 'event' && entry[1] === 'line_click').map((entry) => entry?.[2] || entry)`);
-    if (clicks.length !== 1 || clicks[0].position !== 'homepage_hero') {
-      fail(`Homepage must track one LINE click with its existing position: ${JSON.stringify(clicks.map(e => e.position))}`);
+    if (clicks.length !== 1 || clicks[0].position !== position) {
+      fail(`Landing page must track one LINE click with the expected position: ${JSON.stringify(clicks.map(e => e.position))}`);
     }
     if (expectedAdKeyword &&
         (clicks[0]?.attribution_latest_ad_kw !== expectedAdKeyword ||
           clicks[0]?.attribution_latest_ad_intent !== 'consult')) {
-      fail(`Paid homepage mirror must preserve ad attribution on line_click: ${JSON.stringify(clicks[0])}`);
+      fail(`Paid landing page must preserve ad attribution on line_click: ${JSON.stringify(clicks[0])}`);
     }
   });
 }
@@ -757,18 +761,18 @@ try {
   await scenarioPaidSession();
   await scenarioPaidSession('electric_awning_ads_sticky_mobile');
   await scenarioPaidSession('electric_awning_ads_site_assessment');
-  await scenarioHomepageDirectLine(
+  await scenarioDirectLine(
     '/lp/google-ads/retractable-awning?gclid=qa-retractable&ad_kw=retractable_awning&ad_intent=consult',
     'retractable_awning',
   );
-  await scenarioHomepageDirectLine(
+  await scenarioDirectLine(
     '/lp/google-ads/retractable-awning?gclid=qa-manual&ad_kw=manual_awning&ad_intent=consult',
     'manual_awning',
   );
   if (!args.has('landing-only')) {
     await scenarioOrganicSession();
     await scenarioUtmOnlySession();
-    await scenarioHomepageDirectLine();
+    await scenarioDirectLine();
   }
 } catch (error) {
   fail(error.message);

@@ -252,22 +252,27 @@ await checkPage({
 });
 
 // --- Retractable/manual Google Ads landing page ------------------------------
-// Both ad groups intentionally use the homepage experience while retaining
-// distinct query parameters for attribution. The route is noindex because its
-// content is a paid-traffic duplicate of the canonical homepage.
-for (const adKeyword of ['retractable_awning', 'manual_awning']) {
+await checkPage({
+  path: '/lp/google-ads/retractable-awning?ad_kw=manual_awning&ad_intent=consult',
+  canonical: `${canonicalOrigin}/services/retractable-awning`,
+  robots: 'noindex, follow',
+  shouldInclude: [
+    'data-landing-page="google-ads-manual-awning"',
+    'รับออกแบบและติดตั้งกันสาดพับได้',
+    'เลือกได้ทั้งมือหมุนและไฟฟ้า',
+    'manual_awning_ads_hero',
+    'manual_awning_ads_final',
+  ],
+  shouldNotInclude: ['data-page-content="homepage"', 'รับประกันมอเตอร์', 'ถ้าไฟดับ', 'ad_kw=manual_awning'],
+});
+
+for (const query of ['', '?ad_kw=retractable_awning&ad_intent=consult', '?ad_kw=manual_awning&ad_kw=retractable_awning']) {
   await checkPage({
-    path: `/lp/google-ads/retractable-awning?ad_kw=${adKeyword}&ad_intent=consult`,
+    path: `/lp/google-ads/retractable-awning${query}`,
     canonical: canonicalOrigin,
     robots: 'noindex, follow',
-    shouldInclude: [
-      'data-page-content="homepage"',
-      'กันสาดพับได้',
-      'ความเสี่ยงจากกันสาดคุณภาพต่ำและการติดตั้งที่ไม่ได้มาตรฐาน',
-      'วางใจเรื่องความแข็งแรงปลอดภัย',
-      'สอบถาม-ประเมินราคาฟรี',
-    ],
-    shouldNotInclude: [adKeyword],
+    shouldInclude: ['data-page-content="homepage"', 'กันสาดพับได้'],
+    shouldNotInclude: ['data-landing-page="google-ads-manual-awning"'],
   });
 }
 
