@@ -32,6 +32,19 @@ if (!siteOrigin || !workerVars?.DEPLOY_ENV) {
 const ga4MeasurementId =
     process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID ??
     workerVars?.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
+// Forward Google Ads public tag ID and LINE conversion label at build time so
+// client-side conversion pings (src/lib/gtm.ts) work in production while staying
+// disabled on staging.
+const googleAdsId = workerEnvironment === 'staging'
+    ? ''
+    : (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? workerVars?.NEXT_PUBLIC_GOOGLE_ADS_ID ?? '').trim();
+const googleAdsLineConversionLabel = workerEnvironment === 'staging'
+    ? ''
+    : (
+        process.env.NEXT_PUBLIC_GOOGLE_ADS_LINE_CONVERSION_LABEL ??
+        workerVars?.NEXT_PUBLIC_GOOGLE_ADS_LINE_CONVERSION_LABEL ??
+        ''
+    ).trim();
 // OpenAI Ads Pixel ID is public (it ships in page HTML). Like the GA4 ID it is
 // read from the production Wrangler vars; staging never measures, and local
 // builds measure only when NEXT_PUBLIC_OPENAI_PIXEL_ID is set explicitly.
@@ -57,6 +70,8 @@ const nextConfig = {
         PROJECTS_SOURCE_URL: workerVars.PROJECTS_SOURCE_URL || '',
         RELEASE_SHA: process.env.GITHUB_SHA || process.env.RELEASE_SHA || 'local-development',
         NEXT_PUBLIC_GA4_MEASUREMENT_ID: ga4MeasurementId || '',
+        NEXT_PUBLIC_GOOGLE_ADS_ID: googleAdsId,
+        NEXT_PUBLIC_GOOGLE_ADS_LINE_CONVERSION_LABEL: googleAdsLineConversionLabel,
         NEXT_PUBLIC_LINE_TEST_CONTACT_URL: localLineContactUrl,
         NEXT_PUBLIC_OPENAI_PIXEL_ID: openaiPixelId,
     },
