@@ -1,15 +1,31 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { getLineCtaPositions, hidesSiteChrome, isAdLandingPage } from '@/lib/layout-config';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { getLineCtaPositions, getRetractableAwningAd, hidesSiteChrome, isAdLandingPage, type RetractableAwningAd } from '@/lib/layout-config';
 import LineButtonDesktop from './LineButtonDesktop';
 import LineButtonMobile from './LineButtonMobile';
+
+function RetractableAwningLineButtons({ pathname }: { pathname: string }) {
+  const ad = getRetractableAwningAd(useSearchParams().getAll('ad_kw'));
+  return <LineButtons pathname={pathname} adPosition={ad?.position} />;
+}
 
 /** Sticky LINE buttons on every public page; admin screens opt out. */
 export default function LineButtonsLayout() {
   const pathname = usePathname();
-  const adLandingPage = isAdLandingPage(pathname);
+  if (pathname === '/lp/google-ads/retractable-awning' || pathname === '/services/retractable-awning') {
+    return (
+      <Suspense fallback={<LineButtons pathname={pathname} />}>
+        <RetractableAwningLineButtons pathname={pathname} />
+      </Suspense>
+    );
+  }
+  return <LineButtons pathname={pathname} />;
+}
+
+function LineButtons({ pathname, adPosition }: { pathname: string; adPosition?: RetractableAwningAd['position'] }) {
+  const adLandingPage = Boolean(adPosition) || isAdLandingPage(pathname);
   const [showAdLandingDesktopButton, setShowAdLandingDesktopButton] = useState(false);
   const [showAdLandingMobileButton, setShowAdLandingMobileButton] = useState(true);
 
@@ -62,13 +78,15 @@ export default function LineButtonsLayout() {
       window.removeEventListener('scroll', updateVisibility);
       window.removeEventListener('resize', updateVisibility);
     };
-  }, [adLandingPage, pathname]);
+  }, [adLandingPage, adPosition, pathname]);
 
   if (hidesSiteChrome(pathname)) {
     return null;
   }
 
-  const positions = getLineCtaPositions(pathname);
+  const positions = adPosition
+    ? { stickyDesktop: `${adPosition}_sticky_desktop`, stickyMobile: `${adPosition}_sticky_mobile` }
+    : getLineCtaPositions(pathname);
   const showFloatingDesktopButton = !adLandingPage || showAdLandingDesktopButton;
   const showStickyMobileButton = !adLandingPage || showAdLandingMobileButton;
 

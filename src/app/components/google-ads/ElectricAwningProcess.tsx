@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { Path } from '@phosphor-icons/react/dist/ssr';
 import { AdsSectionHeading } from './AdsLandingPrimitives';
 
-const processSteps = [
+export const electricAwningProcessSteps = [
   {
     title: 'แจ้งรายละเอียดหน้างาน',
     note: 'ส่งรูปและขนาดเบื้องต้นทาง LINE',
@@ -24,9 +24,12 @@ const processSteps = [
     image: 'https://assets.siamrooftech.com/site/installation-illustration.webp',
     alt: 'ทีมช่างเข้าติดตั้งกันสาดไฟฟ้าตามนัดหมาย',
   },
-] as const;
+];
 
-export function ElectricAwningProcess() {
+export function ElectricAwningProcess({
+  title = 'ติดตั้งกันสาดไฟฟ้าใน 3 ขั้นตอน',
+  steps = electricAwningProcessSteps,
+}: { title?: string; steps?: readonly (typeof electricAwningProcessSteps)[number][] } = {}) {
   return (
     <section className="border-y border-neutral-300 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
@@ -35,18 +38,18 @@ export function ElectricAwningProcess() {
             tone="monochrome"
             icon={Path}
             eyebrow="ขั้นตอนการใช้บริการ"
-            title="ติดตั้งกันสาดไฟฟ้าใน 3 ขั้นตอน"
+            title={title}
             copy="แจ้งรายละเอียดหน้างาน นัดลงพื้นที่สำรวจ และสรุประบบพร้อมนัดติดตั้ง"
           />
         </div>
 
         <ol className="mt-12 grid gap-0 lg:grid-cols-3 lg:gap-8">
-          {processSteps.map(({ title, note, copy, image, alt }, index) => (
+          {steps.map(({ title, note, copy, image, alt }, index) => (
             <li
               key={title}
               className="relative flex gap-5 pb-10 last:pb-0 lg:flex-col lg:gap-5 lg:pb-0"
             >
-              {index < processSteps.length - 1 ? (
+              {index < steps.length - 1 ? (
                 <span
                   aria-hidden="true"
                   className="absolute bottom-0 left-5 top-11 w-px -translate-x-1/2 bg-neutral-300 lg:-right-8 lg:bottom-auto lg:left-12 lg:top-5 lg:h-px lg:w-auto lg:translate-x-0"

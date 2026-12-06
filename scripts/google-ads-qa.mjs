@@ -252,22 +252,32 @@ await checkPage({
 });
 
 // --- Retractable/manual Google Ads landing page ------------------------------
-// Both ad groups intentionally use the homepage experience while retaining
-// distinct query parameters for attribution. The route is noindex because its
-// content is a paid-traffic duplicate of the canonical homepage.
-for (const adKeyword of ['retractable_awning', 'manual_awning']) {
+for (const [keyword, landingPage] of [
+  ['retractable_awning', 'google-ads-retractable-awning'],
+  ['manual_awning', 'google-ads-manual-awning'],
+]) {
   await checkPage({
-    path: `/lp/google-ads/retractable-awning?ad_kw=${adKeyword}&ad_intent=consult`,
-    canonical: canonicalOrigin,
+    path: `/lp/google-ads/retractable-awning?ad_kw=${keyword}&ad_intent=consult`,
+    canonical: `${canonicalOrigin}/services/retractable-awning`,
     robots: 'noindex, follow',
     shouldInclude: [
-      'data-page-content="homepage"',
-      'กันสาดพับได้',
-      'ความเสี่ยงจากกันสาดคุณภาพต่ำและการติดตั้งที่ไม่ได้มาตรฐาน',
-      'วางใจเรื่องความแข็งแรงปลอดภัย',
-      'สอบถาม-ประเมินราคาฟรี',
+      `data-landing-page="${landingPage}"`,
+      'รับออกแบบและติดตั้งกันสาดพับได้',
+      'เลือกได้ทั้งมือหมุนและไฟฟ้า',
+      `${keyword}_ads_hero`,
+      `${keyword}_ads_final`,
     ],
-    shouldNotInclude: [adKeyword],
+    shouldNotInclude: ['data-page-content="homepage"', 'รับประกันมอเตอร์', 'ถ้าไฟดับ', `ad_kw=${keyword}`],
+  });
+}
+
+for (const query of ['', '?ad_kw=unknown', '?ad_kw=manual_awning&ad_kw=retractable_awning']) {
+  await checkPage({
+    path: `/lp/google-ads/retractable-awning${query}`,
+    canonical: canonicalOrigin,
+    robots: 'noindex, follow',
+    shouldInclude: ['data-page-content="homepage"', 'กันสาดพับได้'],
+    shouldNotInclude: ['data-landing-page="google-ads-manual-awning"', 'data-landing-page="google-ads-retractable-awning"'],
   });
 }
 
@@ -329,12 +339,11 @@ await checkNoGateCookie({
 await checkPage({
   path: '/services/retractable-awning?ad_kw=retractable_awning&ad_audience=home&ad_area=bangkok&ad_intent=quote&srt_keyword=%E0%B8%81%E0%B8%B1%E0%B8%99%E0%B8%AA%E0%B8%B2%E0%B8%94%E0%B8%9E%E0%B8%B1%E0%B8%9A%E0%B9%80%E0%B8%81%E0%B9%87%E0%B8%9A%E0%B9%84%E0%B8%94%E0%B9%89',
   canonical: `${canonicalOrigin}/services/retractable-awning`,
+  robots: 'noindex, follow',
   shouldInclude: [
-    'ติดตั้งกันสาดพับเก็บได้ สำหรับบ้านพักอาศัย ในกรุงเทพ',
-    'บริการติดตั้ง',
-    'เตรียมข้อมูลประเมินราคา',
-    'ส่งรูปและขนาดทาง LINE',
-    'ส่งรูปให้ประเมินทาง LINE',
+    'data-landing-page="google-ads-retractable-awning"',
+    'รับออกแบบและติดตั้งกันสาดพับได้',
+    'retractable_awning_ads_hero',
   ],
   shouldNotInclude: ['srt_keyword'],
 });

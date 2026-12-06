@@ -32,24 +32,28 @@ const photoBoards: (CustomerPhotoBoard & { caption: string })[] = [
   },
 ];
 
-export function ElectricAwningTestimonials() {
+export function ElectricAwningTestimonials({
+  title = 'สยามรูฟเทค กันสาดไฟฟ้า',
+  copy,
+  photos = photoBoards,
+}: { title?: string; copy?: string; photos?: readonly (typeof photoBoards)[number][] } = {}) {
   return (
     <section className="border-y border-neutral-300 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold leading-tight text-neutral-900 sm:text-4xl">
-            สยามรูฟเทค กันสาดไฟฟ้า
+            {title}
             <br />
 
           </h2>
           <p className="mt-4 text-left text-base leading-8 text-neutral-600 sm:text-center sm:text-lg">
-            ด้วยประสบการณ์ติดตั้งกันสาดไฟฟ้า กันสาดพับได้มาหลายรูปแบบ
+            {copy ?? `ด้วยประสบการณ์ติดตั้งกันสาดไฟฟ้า กันสาดพับได้มาหลายรูปแบบ
             ทำให้เราเข้าใจถึงปัญหาและมีประสบการณ์ในการติดตั้งกันสาดไฟฟ้าในพื้นผิวหน้างานรูปแบบต่างๆ
-            งานติดตั้งทุกงานของเราจึงคำนึงถึงความปลอดภัยและปิดทุกความเสี่ยงที่อาจเกิดขึ้นจากการติดตั้งกันสาดไฟฟ้าในพื้นที่ของคุณ
+            งานติดตั้งทุกงานของเราจึงคำนึงถึงความปลอดภัยและปิดทุกความเสี่ยงที่อาจเกิดขึ้นจากการติดตั้งกันสาดไฟฟ้าในพื้นที่ของคุณ`}
           </p>
         </div>
         <div className="mt-12 grid gap-8">
-          {photoBoards.map(({ src, alt, caption, width, height }) => (
+          {photos.map(({ src, alt, caption, width, height }) => (
             <figure key={src} className="bg-neutral-100">
               <Image
                 src={src}
