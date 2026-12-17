@@ -9,6 +9,7 @@ import { ElectricAwningProcess, electricAwningProcessSteps } from './ElectricAwn
 import { ProjectProofFallback } from './ElectricAwningProjectProof';
 import { AwningCare, AwningCategories, AwningFeatures, awningInstallationCare, electricAwningFeatures } from './ElectricAwningSiteOverview';
 import { ElectricAwningTestimonials } from './ElectricAwningTestimonials';
+import { RetractableAwningProducts } from './RetractableAwningProducts';
 
 const features = [
   {
@@ -114,6 +115,7 @@ export function RetractableAwningAdsLanding({ landingPage, position }: Retractab
           copy="ทีมติดตั้งกันสาดให้ทั้งบ้านพักอาศัยและร้านค้า แต่ละงานเริ่มจากดูพื้นที่ใช้งานและโครงสร้างที่รองรับจุดยึด" />
       </div>
       <Suspense fallback={<ProjectProofFallback />}><RetractableAwningProjectShowcase /></Suspense>
+      <RetractableAwningProducts />
       <div data-funnel-section="process"><ElectricAwningProcess title="ติดตั้งกันสาดพับได้ใน 3 ขั้นตอน" steps={steps} /></div>
       <AwningFaq product="กันสาดพับได้" items={faq} />
       <AwningFinal position={position} title="ประเมินราคากันสาดพับได้" />
