@@ -35,8 +35,10 @@ const AD_LANDING_POSITIONS: Record<string, LineCtaPositions> = {
   },
 };
 
-export function isAdLandingPage(pathname: string | null | undefined): boolean {
-  return Boolean(pathname?.startsWith('/lp/'));
+export function usesLandingLayout(pathname: string | null | undefined): boolean {
+  return Boolean(pathname?.startsWith('/lp/')) ||
+    pathname === '/services/electric-retractable-awning' ||
+    pathname === '/services/retractable-awning';
 }
 
 export function isAdminPage(pathname: string | null | undefined): boolean {

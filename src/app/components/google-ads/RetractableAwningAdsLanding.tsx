@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { Buildings, CloudSun, GearSix, MapPin, Medal, Ruler, SunDim, Wall } from '@phosphor-icons/react/dist/ssr';
 import { ProjectShowcaseSection } from '@/app/components/projects/ProjectShowcase';
 import { listPublishedProjects } from '@/features/projects/server/repository';
@@ -9,6 +9,7 @@ import { ElectricAwningProcess, electricAwningProcessSteps } from './ElectricAwn
 import { ProjectProofFallback } from './ElectricAwningProjectProof';
 import { AwningCare, AwningCategories, AwningFeatures, awningInstallationCare, electricAwningFeatures } from './ElectricAwningSiteOverview';
 import { ElectricAwningTestimonials } from './ElectricAwningTestimonials';
+import { RetractableAwningProducts } from './RetractableAwningProducts';
 
 const features = [
   {
@@ -75,7 +76,7 @@ const faq = [
   { question: 'รับติดตั้งในพื้นที่ไหนบ้าง?', answer: 'บริการสำรวจและติดตั้งในกรุงเทพฯ นนทบุรี และปทุมธานี' },
 ];
 
-async function RetractableAwningProjectShowcase() {
+export async function RetractableAwningProjectShowcase({ limit }: { limit?: number }) {
   const eligible = (await listPublishedProjects()).filter((project) =>
     project.type && project.images.some((image) => image.type === 'after') && getProjectPath(project)
   );
@@ -88,22 +89,36 @@ async function RetractableAwningProjectShowcase() {
   ];
   return (
     <div data-funnel-section="portfolio">
-      <ProjectShowcaseSection id="awning-projects" title="ตัวอย่างผลงาน" projects={projects}
+      <ProjectShowcaseSection id="awning-projects" title="ตัวอย่างผลงาน" projects={projects.slice(0, limit)}
         containerWidth="wide" previewPhotos />
     </div>
   );
 }
 
-export function RetractableAwningAdsLanding({ landingPage, position }: RetractableAwningAd) {
+const hero = {
+  eyebrow: 'สำหรับบ้าน ทาวน์โฮม ร้านค้า และธุรกิจ',
+  title: 'รับออกแบบและติดตั้งกันสาดพับได้',
+  copy: 'กันสาดพับได้สำหรับบ้านเดี่ยว-ทาวน์โฮม คาเฟ่ และสำนักงาน ใส่ใจตั้งแต่พื้นผิวหน้างานจนถึงติดตั้งพร้อมการรับประกันหลังใช้งาน',
+  ctaLabel: 'สอบถาม-ประเมินราคาฟรี',
+  image: 'https://assets.siamrooftech.com/original/90640f151a597617-5ab93407.webp',
+  alt: 'ผลงานติดตั้งกันสาดพับได้ที่บ้านพักอาศัยของสยามรูฟเทค',
+};
+
+export const retractableContent = { hero, trust, features, care, steps, faq };
+
+export function RetractableAwningAdsLanding(ad: RetractableAwningAd) {
+  return <RetractableAwningLanding {...ad} />;
+}
+
+export function RetractableAwningLanding({ landingPage, position, showcase }: {
+  landingPage?: string;
+  position: string;
+  showcase?: ReactNode;
+}) {
   return (
     <main data-site-theme data-landing-page={landingPage}
       className="min-w-0 bg-white font-heading text-neutral-900 [--font-body:var(--font-heading)] [--font-sans:var(--font-heading)]">
-      <AwningHero position={position} eyebrow="สำหรับบ้าน ทาวน์โฮม ร้านค้า และธุรกิจ"
-        title="รับออกแบบและติดตั้งกันสาดพับได้"
-        copy="กันสาดพับได้สำหรับบ้านเดี่ยว-ทาวน์โฮม คาเฟ่ และสำนักงาน ใส่ใจตั้งแต่พื้นผิวหน้างานจนถึงติดตั้งพร้อมการรับประกันหลังใช้งาน"
-        ctaLabel="สอบถาม-ประเมินราคาฟรี"
-        image="https://assets.siamrooftech.com/original/90640f151a597617-5ab93407.webp"
-        alt="ผลงานติดตั้งกันสาดพับได้ที่บ้านพักอาศัยของสยามรูฟเทค" />
+      <AwningHero position={position} {...hero} />
       <AwningTrustedBy />
       <AwningTrust items={trust} />
       <AwningCategories product="กันสาดพับได้" />
@@ -113,7 +128,12 @@ export function RetractableAwningAdsLanding({ landingPage, position }: Retractab
         <ElectricAwningTestimonials title="ประสบการณ์ติดตั้งกันสาดของสยามรูฟเทค"
           copy="ทีมติดตั้งกันสาดให้ทั้งบ้านพักอาศัยและร้านค้า แต่ละงานเริ่มจากดูพื้นที่ใช้งานและโครงสร้างที่รองรับจุดยึด" />
       </div>
-      <Suspense fallback={<ProjectProofFallback />}><RetractableAwningProjectShowcase /></Suspense>
+      {showcase ?? (
+        <>
+          <Suspense fallback={<ProjectProofFallback />}><RetractableAwningProjectShowcase /></Suspense>
+          <RetractableAwningProducts />
+        </>
+      )}
       <div data-funnel-section="process"><ElectricAwningProcess title="ติดตั้งกันสาดพับได้ใน 3 ขั้นตอน" steps={steps} /></div>
       <AwningFaq product="กันสาดพับได้" items={faq} />
       <AwningFinal position={position} title="ประเมินราคากันสาดพับได้" />

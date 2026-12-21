@@ -50,6 +50,11 @@
 /* Bridge legacy public palette utilities onto the public theme, scoped away
    from admin routes while their visual components retain their own system. */
 [data-site-theme] {
+  --color-site-evergreen: #113a34;
+  --color-site-pine: #007549;
+  --color-site-mist: #e9f0ee;
+  --color-site-wall: #f5f2e9;
+  --color-site-canvas: #beb4a0;
   color-scheme: light;
   --radius-site-action: 4px;
   --radius-site-media: 4px;

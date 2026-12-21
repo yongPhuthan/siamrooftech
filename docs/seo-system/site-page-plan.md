@@ -73,8 +73,8 @@ Tree แสดงบทบาทและรูปแบบ URL; `{slug}` แล
 
 | ID | หน้า | URL | สถานะการสร้าง | Sitemap | หลักฐาน / งานถัดไป |
 | --- | --- | --- | --- | --- | --- |
-| SVC-01 | บริการกันสาดพับได้ | `/services/retractable-awning` | สร้างแล้วใน repo | รอตรวจ | [Service page](../../src/app/services/retractable-awning/page.tsx) |
-| SVC-02 | บริการกันสาดไฟฟ้า | `/services/electric-retractable-awning` | สร้างแล้วใน repo | รอตรวจ | [Electric service page](../../src/app/services/electric-retractable-awning/page.tsx) |
+| SVC-01 | บริการกันสาดพับได้ | `/services/retractable-awning` | แบบหน้าโฆษณาพร้อมกริดผลงานและสินค้า 4 รุ่นในเครื่อง | ผ่านในเครื่อง | กันสาดพับได้ · มือหมุนและไฟฟ้า · [Service page](../../src/app/services/retractable-awning/page.tsx) |
+| SVC-02 | บริการกันสาดไฟฟ้า | `/services/electric-retractable-awning` | แบบหน้าโฆษณาพร้อมกริดผลงานและสินค้า 4 รุ่นในเครื่อง | ผ่านในเครื่อง | กันสาดไฟฟ้า · มอเตอร์และมือหมุนสำรอง · [Electric service page](../../src/app/services/electric-retractable-awning/page.tsx) |
 | LOCAL-01 | กรุงเทพ | `/services/retractable-awning/bangkok` | สร้างแล้วใน repo | รอตรวจ | [Bangkok page](../../src/app/services/retractable-awning/bangkok/page.tsx) |
 | LOCAL-02 | นนทบุรี | `/services/retractable-awning/nonthaburi` | สร้างแล้วใน repo | รอตรวจ | [Nonthaburi page](../../src/app/services/retractable-awning/nonthaburi/page.tsx) |
 | LOCAL-03 | ปทุมธานี | `/services/retractable-awning/pathum-thani` | สร้างแล้วใน repo | รอตรวจ | [Pathum Thani page](../../src/app/services/retractable-awning/pathum-thani/page.tsx) |

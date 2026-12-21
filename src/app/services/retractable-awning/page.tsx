@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
-import ServiceLandingPage from '@/app/components/services/ServiceLandingPage';
-import { getServicePage, servicePageUrl } from '@/lib/service-pages';
-import { fetchServiceProofProjects, getMatchingProofProjects } from '@/lib/service-project-matching';
+import AwningLandingPage from '@/app/components/services/AwningLandingPage';
+import { getOrganicServicePage, servicePageUrl } from '@/lib/service-pages';
 
-const page = getServicePage('/services/retractable-awning');
+export const dynamic = 'force-dynamic';
+
+const page = getOrganicServicePage('/services/retractable-awning');
 
 export const metadata: Metadata = {
   title: page.metaTitle,
+  formatDetection: { telephone: false },
   description: page.metaDescription,
   alternates: {
     canonical: servicePageUrl(page.slug),
@@ -27,9 +29,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RetractableAwningPage() {
-  const projects = await fetchServiceProofProjects();
-  const proofProjects = getMatchingProofProjects(page, projects);
-
-  return <ServiceLandingPage page={page} proofProjects={proofProjects} />;
+export default function RetractableAwningPage() {
+  return <AwningLandingPage page={page} />;
 }

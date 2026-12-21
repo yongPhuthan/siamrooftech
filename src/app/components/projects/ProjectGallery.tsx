@@ -4,6 +4,7 @@ import { CaretLeft, CaretRight, X } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PublicIcon } from '@/components/ui/public';
+import { trackPortfolioButtonClick } from '@/lib/gtag';
 import type { ProjectImage } from '@/features/projects/types';
 
 type ProjectGalleryProps = {
@@ -84,7 +85,11 @@ export default function ProjectGallery({ images, title }: ProjectGalleryProps) {
   );
 }
 
-export function ProjectGalleryPreview({ images, title, children }: ProjectGalleryProps & { children: ReactNode }) {
+export function ProjectGalleryPreview({ images, title, children, footer, position }: ProjectGalleryProps & {
+  children: ReactNode;
+  footer?: ReactNode;
+  position?: string;
+}) {
   const [active, setActive] = useState<number | null>(null);
   return (
     <div
@@ -95,11 +100,12 @@ export function ProjectGalleryPreview({ images, title, children }: ProjectGaller
         if (!button) return;
         button.focus({ preventScroll: true });
         setActive(Number(button.dataset.galleryIndex));
+        if (position) trackPortfolioButtonClick(position);
       }}
     >
       {children}
       {active !== null && (
-        <ProjectPhotoDialog images={images} title={title} active={active} onSelect={setActive} onClose={() => setActive(null)} />
+        <ProjectPhotoDialog images={images} title={title} active={active} onSelect={setActive} footer={footer} onClose={() => setActive(null)} />
       )}
     </div>
   );
@@ -109,9 +115,10 @@ type ProjectPhotoDialogProps = ProjectGalleryProps & {
   active: number;
   onSelect: (index: number) => void;
   onClose: () => void;
+  footer?: ReactNode;
 };
 
-function ProjectPhotoDialog({ images, title, active, onSelect, onClose }: ProjectPhotoDialogProps) {
+function ProjectPhotoDialog({ images, title, active, onSelect, onClose, footer }: ProjectPhotoDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const touchX = useRef<number | null>(null);
   const count = images.length;
@@ -136,6 +143,7 @@ function ProjectPhotoDialog({ images, title, active, onSelect, onClose }: Projec
     <dialog
       ref={dialog}
       aria-label={title}
+      data-service-gallery={footer ? true : undefined}
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-black p-0 text-white open:flex"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onKeyDown={(event) => {
@@ -144,7 +152,10 @@ function ProjectPhotoDialog({ images, title, active, onSelect, onClose }: Projec
         if (event.key === 'ArrowLeft') show(active - 1);
       }}
       onTouchCancel={() => { touchX.current = null; }}
-      onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
+      onTouchStart={(event) => {
+        const strip = event.target instanceof Element && event.target.closest('[data-thumbnails]');
+        touchX.current = strip ? null : event.touches[0]?.clientX ?? null;
+      }}
       onTouchEnd={(event) => {
         const start = touchX.current;
         const end = event.changedTouches[0]?.clientX;
@@ -154,7 +165,7 @@ function ProjectPhotoDialog({ images, title, active, onSelect, onClose }: Projec
       }}
     >
       <div className="flex items-center justify-between p-3 text-sm">
-        <span aria-live="polite">{current.type === 'before' ? 'ก่อนติดตั้ง · ' : ''}{active + 1} / {count}</span>
+        <span aria-live="polite">{current.type === 'before' ? 'ก่อนติดตั้ง · ' : footer && current.type === 'after' ? 'หลังติดตั้ง · ' : ''}{active + 1} / {count}</span>
         <button type="button" onClick={onClose} className="rounded-full p-2 hover:bg-white/10" aria-label="ปิด">
           <PublicIcon icon={X} size={24} />
         </button>
@@ -174,7 +185,34 @@ function ProjectPhotoDialog({ images, title, active, onSelect, onClose }: Projec
           </>
         )}
       </div>
-      <p className="min-h-12 px-4 py-3 text-center text-sm text-white/85">{current.caption?.trim() ?? ''}</p>
+      {footer ? <>
+        {count > 1 && <div data-thumbnails className="flex shrink-0 gap-2 overflow-x-auto p-2">
+          {images.map((image, index) => (
+            <button key={image.id} type="button" onClick={() => onSelect(index)}
+              aria-label={`ภาพที่ ${index + 1}`} aria-current={index === active}
+              className="relative h-11 w-14 shrink-0 overflow-hidden rounded-site-media border-2 border-transparent opacity-60 aria-[current=true]:border-site-surface aria-[current=true]:opacity-100">
+              <Image src={image.small_size || image.original_size} fill sizes="56px" alt="" className="object-cover" />
+            </button>
+          ))}
+        </div>}
+        {footer}
+      </> : <p className="min-h-12 px-4 py-3 text-center text-sm text-white/85">{current.caption?.trim() ?? ''}</p>}
     </dialog>
   );
+}
+
+
+export function ProjectCategoryGrid({ entries }: { entries: { id: string; category: string; card: ReactNode }[] }) {
+  const [selected, select] = useState('ทั้งหมด');
+  const categories = ['ทั้งหมด', ...new Set(entries.map(entry => entry.category))];
+  const active = categories.includes(selected) ? selected : 'ทั้งหมด';
+  return <>
+    {categories.length > 2 && <div role="group" aria-label="ประเภทพื้นที่">
+      {categories.map(category => <button type="button" key={category} aria-pressed={active === category}
+        onClick={() => select(category)}>{category}</button>)}
+    </div>}
+    <div data-project-grid>
+      {entries.map(entry => <div key={entry.id} hidden={active !== 'ทั้งหมด' && active !== entry.category}>{entry.card}</div>)}
+    </div>
+  </>;
 }

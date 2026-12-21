@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import Footer from '@/components/site/Footer';
-import { hidesSiteChrome, isAdLandingPage } from '@/lib/layout-config';
+import { hidesSiteChrome, usesLandingLayout } from '@/lib/layout-config';
 
 /** Shared footer on every public page; admin screens opt out. */
 export default function SiteFooter() {
@@ -12,5 +12,5 @@ export default function SiteFooter() {
     return null;
   }
 
-  return <Footer showServiceLinks={!isAdLandingPage(pathname)} />;
+  return <Footer showServiceLinks={!usesLandingLayout(pathname)} />;
 }

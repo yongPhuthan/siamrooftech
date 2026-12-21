@@ -6,14 +6,14 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { List, Phone, X } from '@phosphor-icons/react/dist/ssr';
 import { trackPhoneClick } from '@/lib/gtag';
-import { hidesSiteChrome, isAdLandingPage } from '@/lib/layout-config';
+import { hidesSiteChrome, usesLandingLayout } from '@/lib/layout-config';
 import { PublicIcon } from '@/components/ui/public';
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
-  const showNavLinks = !isAdLandingPage(pathname);
+  const showNavLinks = !usesLandingLayout(pathname);
   const navItems = [
     { name: 'หน้าแรก', href: '/' },
     { name: 'ผลงาน', href: '/projects' },
@@ -78,4 +78,36 @@ export default function Navigation() {
       </div>
     </nav>
   );
+}
+
+export function SectionNavigation({ sections }: { sections: { id: string; label: string; sub?: boolean }[] }) {
+  const [expanded, setExpanded] = useState(false);
+  const [current, setCurrent] = useState(sections[0].id);
+  useEffect(() => {
+    const update = () => {
+      const last = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const active = last ? sections.at(-1) : sections.filter(({ id }) => {
+        const node = document.getElementById(id);
+        return node && node.getBoundingClientRect().top <= 130;
+      }).at(-1);
+      setCurrent(active?.id ?? sections[0].id);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [sections]);
+  return <nav aria-label="สารบัญ">
+    <strong>สารบัญ</strong>
+    <button type="button" aria-expanded={expanded} aria-controls="section-list" onClick={() => setExpanded(!expanded)}>
+      สารบัญ <span aria-hidden="true">{expanded ? '−' : '+'}</span>
+    </button>
+    <div id="section-list" data-expanded={expanded}>
+      {sections.map(({ id, label, sub }) => <a key={id} href={`#${id}`} data-sub={sub} aria-current={id === current ? 'location' : undefined}
+        onClick={() => setExpanded(false)}>{label}</a>)}
+    </div>
+  </nav>;
 }

@@ -68,6 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const serviceLandingPages = servicePages.map((page) => ({
     url: canonicalUrl(page.slug),
+    ...(page.lastModified ? { lastModified: page.lastModified } : {}),
     changeFrequency: 'monthly' as const,
     priority: page.kind === 'service' ? 0.9 : 0.8,
   }));
