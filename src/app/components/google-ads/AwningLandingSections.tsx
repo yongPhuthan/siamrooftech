@@ -7,29 +7,30 @@ import FinalCTASection from '@/components/site/FinalCTASection';
 import { PublicContainer } from '@/components/ui/public';
 import { AdsLineCta, AdsSectionHeading } from './AdsLandingPrimitives';
 
-export function AwningHero({ position, eyebrow, title, copy, ctaLabel, image, alt }: { position: string; eyebrow: string; title: string; copy: string; ctaLabel: string; image: string; alt: string; }) {
+export function AwningHero({ actions, position, eyebrow, title, copy, ctaLabel, image, alt }: { actions?: React.ReactNode; position: string; eyebrow: string; title: React.ReactNode; copy: string; ctaLabel: string; image: string; alt: string; }) {
   return (
-    <section data-floating-cta-start data-funnel-section="hero" className="relative bg-white font-heading">
+    <section data-floating-cta-start data-funnel-section="hero" className={actions ? 'relative bg-site-surface' : 'relative bg-white font-heading'}>
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16 lg:px-8 lg:py-20">
         <div className="text-center md:text-left">
-          {/* Mobile hides the shared navbar entirely (see Navigation.tsx),
-              so this is the only brand identity a mobile visitor sees. */}
-          <p className="text-base font-black tracking-tight text-site-brand-strong md:hidden">สยามรูฟเทค</p>
+          {/* Paid pages hide the mobile navbar and need a brand label here. */}
+          {!actions && <p className="text-base font-black tracking-tight text-site-brand-strong md:hidden">สยามรูฟเทค</p>}
           <p className="mt-3 text-sm font-bold text-neutral-900 md:mt-0">{eyebrow}</p>
-          <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-black leading-[1.12] tracking-tight text-neutral-900 sm:text-5xl md:mx-0 lg:text-6xl">
+          <h1 className={actions ? "heading-display mt-4 text-balance text-site-ink" : "mx-auto mt-4 max-w-3xl text-4xl font-black leading-[1.12] tracking-tight text-neutral-900 sm:text-5xl md:mx-0 lg:text-6xl"}>
             {title}
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-neutral-600 md:mx-0">
             {copy}
           </p>
           <div className="mt-5 flex flex-col items-center gap-3 md:mt-8 md:items-start">
-            <div className="hidden md:block">
-              <AdsLineCta
-                analyticsPosition={`${position}_hero`}
-                label={ctaLabel}
-                tone="monochrome"
-              />
-            </div>
+            {actions ?? (
+              <div className="hidden md:block">
+                <AdsLineCta
+                  analyticsPosition={`${position}_hero`}
+                  label={ctaLabel}
+                  tone="monochrome"
+                />
+              </div>
+            )}
           </div>
         </div>
 

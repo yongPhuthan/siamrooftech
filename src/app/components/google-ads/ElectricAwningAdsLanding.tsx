@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import {
   CheckCircle,
   Clock,
@@ -165,43 +165,49 @@ const AD_SOURCES = {
   'chatgpt-ads': { landingPage: 'chatgpt-ads-electric-awning', position: 'chatgpt_electric_awning' },
 } as const;
 
+export const electricContent = { hero: electricHero, trust: electricTrust, faq: faqItems };
+
 export type ElectricAwningAdSource = keyof typeof AD_SOURCES;
 
 export function ElectricAwningAdsLanding({ source }: { source: ElectricAwningAdSource }) {
-  const { landingPage, position } = AD_SOURCES[source];
+  return <ElectricAwningLanding {...AD_SOURCES[source]} compact={source === 'chatgpt-ads'} />;
+}
+
+export function ElectricAwningLanding({ landingPage, position, showcase, compact = false }: {
+  showcase?: ReactNode;
+  landingPage?: string;
+  position: string;
+  compact?: boolean;
+}) {
   return (
     <main
       data-site-theme
       data-landing-page={landingPage}
-      className={`min-w-0 bg-white text-neutral-900${source === 'google-ads' ? ' font-heading [--font-body:var(--font-heading)] [--font-sans:var(--font-heading)]' : ''}`}
+      className={`min-w-0 bg-white text-neutral-900${!compact ? ' font-heading [--font-body:var(--font-heading)] [--font-sans:var(--font-heading)]' : ''}`}
     >
       <AwningHero position={position} {...electricHero} />
       <AwningTrustedBy />
-      <AwningTrust items={electricTrust} compact={source === 'chatgpt-ads'} />
+      <AwningTrust items={electricTrust} compact={compact} />
 
-      {source === 'google-ads' ? (
-        <ElectricAwningSiteOverview />
-      ) : null}
-
-
+      {!compact && <ElectricAwningSiteOverview />}
 
       <div data-funnel-section="testimonials">
         <ElectricAwningTestimonials />
       </div>
 
       <Suspense fallback={<ProjectProofFallback />}>
-        {source === 'google-ads' ? <GoogleAdsProjectShowcase position={position} /> : <ChatgptProjectProofs />}
+        {showcase ?? (compact ? <ChatgptProjectProofs /> : <GoogleAdsProjectShowcase position={position} />)}
       </Suspense>
 
-      {source === 'chatgpt-ads' ? <ElectricAwningLegacyAssessment position={position} /> : null}
+      {compact ? <ElectricAwningLegacyAssessment position={position} /> : null}
 
       <div data-funnel-section="process">
         <ElectricAwningProcess />
       </div>
 
-      <AwningFaq product="กันสาดไฟฟ้า" items={faqItems} compact={source === 'chatgpt-ads'} />
+      <AwningFaq product="กันสาดไฟฟ้า" items={faqItems} compact={compact} />
 
-      <AwningFinal position={position} title="ต้องการกันสาดไฟฟ้า" compact={source === 'chatgpt-ads'} />
+      <AwningFinal position={position} title="ต้องการกันสาดไฟฟ้า" compact={compact} />
     </main>
   );
 }

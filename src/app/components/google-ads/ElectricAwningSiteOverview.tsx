@@ -127,13 +127,13 @@ export function ElectricAwningSiteOverview() {
   );
 }
 
-export function AwningCategories({ product, items = awningCategories }: { product: string; items?: typeof awningCategories }) {
+export function AwningCategories({ product, heading, items = awningCategories }: { product: string; heading?: string; items?: typeof awningCategories }) {
   return (
     <section data-funnel-section="categories" aria-labelledby="awning-categories-heading" className="bg-site-background py-10 sm:py-14 lg:py-20">
       <PublicContainer width="wide">
         <div aria-hidden="true" className="mb-4 h-1 w-11 rounded-site-action bg-site-brand" />
-        <PublicHeading id="awning-categories-heading" className="text-balance">
-          {/* กันสาดไฟฟ้า<wbr /><span className="block sm:inline">สำหรับพื้นที่ของคุณ</span> */}
+        <PublicHeading id="awning-categories-heading" className={heading ? 'text-balance' : 'sr-only'}>
+          {heading ?? `พื้นที่ติดตั้ง${product}`}
         </PublicHeading>
         <ul role="list" className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-4">
           {items.map(({ title, subtype, image, alt }) => (

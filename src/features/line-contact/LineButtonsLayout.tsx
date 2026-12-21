@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { getLineCtaPositions, getRetractableAwningAd, hidesSiteChrome, isAdLandingPage, type RetractableAwningAd } from '@/lib/layout-config';
+import { getLineCtaPositions, getRetractableAwningAd, hidesSiteChrome, usesLandingLayout, type RetractableAwningAd } from '@/lib/layout-config';
 import LineButtonDesktop from './LineButtonDesktop';
 import LineButtonMobile from './LineButtonMobile';
 
@@ -25,12 +25,12 @@ export default function LineButtonsLayout() {
 }
 
 function LineButtons({ pathname, adPosition }: { pathname: string; adPosition?: RetractableAwningAd['position'] }) {
-  const adLandingPage = Boolean(adPosition) || isAdLandingPage(pathname);
+  const landingLayout = Boolean(adPosition) || usesLandingLayout(pathname);
   const [showAdLandingDesktopButton, setShowAdLandingDesktopButton] = useState(false);
   const [showAdLandingMobileButton, setShowAdLandingMobileButton] = useState(true);
 
   useEffect(() => {
-    if (!adLandingPage) {
+    if (!landingLayout) {
       setShowAdLandingDesktopButton(false);
       setShowAdLandingMobileButton(true);
       return;
@@ -78,7 +78,7 @@ function LineButtons({ pathname, adPosition }: { pathname: string; adPosition?: 
       window.removeEventListener('scroll', updateVisibility);
       window.removeEventListener('resize', updateVisibility);
     };
-  }, [adLandingPage, adPosition, pathname]);
+  }, [landingLayout, adPosition, pathname]);
 
   if (hidesSiteChrome(pathname)) {
     return null;
@@ -87,8 +87,8 @@ function LineButtons({ pathname, adPosition }: { pathname: string; adPosition?: 
   const positions = adPosition
     ? { stickyDesktop: `${adPosition}_sticky_desktop`, stickyMobile: `${adPosition}_sticky_mobile` }
     : getLineCtaPositions(pathname);
-  const showFloatingDesktopButton = !adLandingPage || showAdLandingDesktopButton;
-  const showStickyMobileButton = !adLandingPage || showAdLandingMobileButton;
+  const showFloatingDesktopButton = !landingLayout || showAdLandingDesktopButton;
+  const showStickyMobileButton = !landingLayout || showAdLandingMobileButton;
 
   return (
     <>

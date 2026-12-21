@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { readdir, readFile } from 'node:fs/promises';
+
 const args = new Map(
   process.argv.slice(2).map((arg) => {
     const [key, value] = arg.split('=');
@@ -221,6 +223,37 @@ for (const unknownPath of portfolioUnknownPaths) {
   }
 }
 
+function checkServiceContent(path, html, keyword) {
+  const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+  const heading = getAttr(markup, [/<h1\b[^>]*>([\s\S]*?)<\/h1>/i]).replace(/<[^>]+>/g, '');
+  if (!heading.includes(keyword)) fail(`${path}: missing service keyword in H1`);
+  if (/data-landing-page=|data-analytics-position="[^"]*_ads_/.test(markup)) {
+    fail(`${path}: paid measurement on organic service page`);
+  }
+  for (const section of ['hero', 'trust', 'categories', 'product_features', 'site_assessment', 'testimonials', 'portfolio', 'process', 'final']) {
+    if (!markup.includes(`data-funnel-section="${section}"`)) fail(`${path}: missing section ${section}`);
+  }
+  if (markup.split(' id="faq"').length !== 2 || !markup.includes('<details')) {
+    fail(`${path}: missing visible FAQ content`);
+  }
+  const work = markup.indexOf(' id="work"');
+  const models = markup.indexOf(' id="awning-products"');
+  if (work < 0 || models < 0 || markup.split(' id="awning-products"').length !== 2) {
+    fail(`${path}: missing work or duplicate model section`);
+  }
+  for (const name of ['Classic White', 'Modern Black', 'Graphite Grey', 'Full Cassette']) {
+    if (markup.split(`data-model="${name}"`).length !== 2) fail(`${path}: expected one ${name} card`);
+  }
+  if (/href="\/projects\//.test(markup.slice(work).split('</section>')[0])) {
+    fail(`${path}: project cards must open the photo dialog`);
+  }
+  const links = [...markup.matchAll(/<a\b[^>]*>/g)].map(match => match[0]);
+  for (const area of ['hero', 'final']) {
+    const actions = links.filter(tag => tag.includes(`data-analytics-position="${keyword}_${area}"`) && tag.includes('data-analytics-type="line"'));
+    if (actions.length !== 1) fail(`${path}: expected one LINE action at ${area}`);
+  }
+}
+
 for (const page of pages) {
   const response = await fetchPath(page.path);
   if (response.status !== 200) {
@@ -229,6 +262,8 @@ for (const page of pages) {
   }
 
   const html = await response.text();
+  if (page.path === '/services/retractable-awning') checkServiceContent(page.path, html, 'กันสาดพับได้');
+  if (page.path === '/services/electric-retractable-awning') checkServiceContent(page.path, html, 'กันสาดไฟฟ้า');
   const noindexHeader = response.headers.get('x-robots-tag') || '';
   if (environment === 'staging' && !/noindex/i.test(noindexHeader)) {
     fail(`${page.path}: staging response is missing X-Robots-Tag noindex`);
@@ -290,6 +325,30 @@ if (sitemap) {
   }
   if (sitemap.includes('/portfolio') || sitemap.includes('/works') || sitemap.includes('/allawning')) {
     fail('/sitemap.xml: contains a retired project URL');
+  }
+}
+
+const serviceEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match => match[1]);
+for (const slug of ['electric-retractable-awning', 'retractable-awning']) {
+  const url = canonicalOrigin + '/services/' + slug;
+  const entries = serviceEntries.filter(entry => entry.includes('<loc>' + url + '</loc>'));
+  const lastmod = entries[0]?.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1];
+  if (entries.length !== 1 || !lastmod || !Number.isFinite(Date.parse(lastmod)) ||
+      new Date(lastmod).toISOString().slice(0, 10) !== lastmod) {
+    fail(url + ': expected one sitemap entry with a valid modification date');
+  }
+}
+
+// Check the deployed public proof, not just the copy in the checkout.
+const publicDir = new URL('../public/', import.meta.url);
+const proofs = (await readdir(publicDir)).filter(name => /^[a-f0-9]{32}\.txt$/i.test(name));
+if (!proofs.length) fail('Missing IndexNow verification file');
+for (const name of proofs) {
+  const expected = name.slice(0, -4);
+  const local = await readFile(new URL(name, publicDir), 'utf8');
+  const response = await fetchPath('/' + name);
+  if (local.trim() !== expected || response.status !== 200 || (await response.text()).trim() !== expected) {
+    fail('IndexNow verification file is missing or incorrect');
   }
 }
 

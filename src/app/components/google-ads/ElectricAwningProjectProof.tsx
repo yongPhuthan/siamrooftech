@@ -44,14 +44,14 @@ async function selectedProjectProofs() {
 }
 
 /** Google Ads landing gallery: featured projects first, then other electric awning work. */
-export async function GoogleAdsProjectShowcase({ position }: { position: string }) {
+export async function GoogleAdsProjectShowcase({ position, limit }: { position: string; limit?: number }) {
   const showcaseProjects = await googleAdsProjects();
   return (
     <div data-funnel-section="portfolio">
       <ProjectShowcaseSection
         id="awning-projects"
         title="ตัวอย่างงานติดตั้งกันสาดไฟฟ้า"
-        projects={showcaseProjects}
+        projects={showcaseProjects.slice(0, limit)}
         morePosition={`${position}_project_gallery_more`}
         containerWidth="wide"
         previewPhotos

@@ -2,7 +2,7 @@
 
 This inventory records public client boundaries that predate the theme migration. Keep each boundary limited to its current interaction or tracking purpose; visual changes alone do not justify a new client component. Admin code is outside this inventory.
 
-`src/components/site/Navigation.tsx` owns the existing responsive menu and scroll state. The public LINE/contact area owns lead attribution and the fixed contact actions. Project and gallery features own filtering, media navigation, and before/after interaction. Portfolio CTA, attribution, and route loading components retain their existing browser event behavior. Unused legacy components remain recorded until their consumers are removed or the components are deleted.
+`src/components/site/Navigation.tsx` owns the responsive menu, service navigation visibility and collapsible section navigation with scroll state. On the two awning services, `ProjectGallery.tsx` filters server-rendered project cards and opens the existing photo dialog with thumbnails. The public LINE/contact area owns lead attribution and the fixed contact actions. Project and gallery features own filtering, media navigation, and before/after interaction. Portfolio CTA, attribution, and route loading components retain their existing browser event behavior. Unused legacy components remain recorded until their consumers are removed or the components are deleted.
 
 The exact files currently carrying a `use client` directive are:
 

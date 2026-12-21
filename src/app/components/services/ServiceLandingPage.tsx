@@ -15,32 +15,8 @@ type ServiceLandingPageProps = {
   dynamicContent?: GoogleAdsDynamicContent | null;
 };
 
-function buildSchema(page: ServicePage) {
+export function buildServiceSchema(page: ServicePage) {
   const pageUrl = servicePageUrl(page.slug);
-  const breadcrumbItems = [
-    {
-      '@type': 'ListItem',
-      position: 1,
-      name: 'หน้าแรก',
-      item: canonicalUrl('/'),
-    },
-    {
-      '@type': 'ListItem',
-      position: 2,
-        name: page.location ? 'กันสาดพับเก็บได้' : page.title,
-      item: page.location ? canonicalUrl('/services/retractable-awning') : pageUrl,
-    },
-  ];
-
-  if (page.location) {
-    breadcrumbItems.push({
-      '@type': 'ListItem',
-      position: 3,
-      name: page.location,
-      item: pageUrl,
-    });
-  }
-
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -88,10 +64,6 @@ function buildSchema(page: ServicePage) {
         })),
       },
       {
-        '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbItems,
-      },
-      {
         '@type': 'FAQPage',
         mainEntity: page.faqs.map((faq) => ({
           '@type': 'Question',
@@ -111,7 +83,7 @@ export default function ServiceLandingPage({
   proofProjects = [],
   dynamicContent = null,
 }: ServiceLandingPageProps) {
-  const schema = buildSchema(page);
+  const schema = buildServiceSchema(page);
   const heroEyebrow = dynamicContent?.eyebrow || page.eyebrow;
   const heroH1 = dynamicContent?.h1 || page.h1;
   const heroIntro = dynamicContent?.intro || page.intro;

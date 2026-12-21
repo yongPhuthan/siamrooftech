@@ -5,6 +5,8 @@ export type ServicePageKind = 'service' | 'local';
 export type ServicePage = {
   slug: string;
   kind: ServicePageKind;
+  // Only material content changes advance the sitemap date.
+  lastModified?: string;
   title: string;
   metaTitle: string;
   metaDescription: string;
@@ -41,6 +43,7 @@ export const servicePages: ServicePage[] = [
   {
     slug: '/services/retractable-awning',
     kind: 'service',
+    lastModified: '2026-12-21',
     title: 'กันสาดพับเก็บได้',
     metaTitle: 'กันสาดพับเก็บได้ ติดตั้งมือหมุน-ไฟฟ้า | Siamrooftech',
     metaDescription:
@@ -118,6 +121,7 @@ export const servicePages: ServicePage[] = [
   {
     slug: '/services/electric-retractable-awning',
     kind: 'service',
+    lastModified: '2026-12-21',
     title: 'กันสาดพับไฟฟ้า',
     metaTitle: 'กันสาดพับไฟฟ้า มอเตอร์รีโมท | Siamrooftech',
     metaDescription:
@@ -412,4 +416,30 @@ export function getServicePage(slug: string): ServicePage {
 
 export function servicePageUrl(slug: string): string {
   return canonicalUrl(slug);
+}
+
+// Paid query variants still use the original service copy and measurement labels.
+export function getOrganicServicePage(slug: '/services/electric-retractable-awning' | '/services/retractable-awning') {
+  const base = getServicePage(slug);
+  const electric = slug === '/services/electric-retractable-awning';
+  const headingLead = 'รับออกแบบและติดตั้ง';
+  const product = electric ? 'กันสาดไฟฟ้า' : 'กันสาดพับได้';
+  return {
+    ...base,
+    electric,
+    title: product,
+    primaryKeyword: product,
+    secondaryKeywords: [base.primaryKeyword, ...base.secondaryKeywords.filter(word => word !== product)],
+    headingLead,
+    h1: `${headingLead}${product}`,
+    metaTitle: electric
+      ? 'กันสาดไฟฟ้า รับติดตั้งระบบมอเตอร์พร้อมรีโมท | Siamrooftech'
+      : 'กันสาดพับได้ รับติดตั้งแบบมือหมุนและไฟฟ้า | Siamrooftech',
+    metaDescription: electric
+      ? 'ออกแบบและติดตั้งกันสาดไฟฟ้าสำหรับบ้าน ร้านค้า และสำนักงาน ดูตัวอย่างงานจริง วิธีเลือกมอเตอร์และระบบสำรอง ส่งรูปหน้างานทาง LINE เพื่อประเมินราคา'
+      : 'รับติดตั้งกันสาดพับได้สำหรับบ้านและร้านค้า เปรียบเทียบระบบมือหมุนกับไฟฟ้า ดูรุ่นผ้าใบและผลงานจริง พร้อมส่งรูปและขนาดพื้นที่ให้ประเมินราคา',
+    intro: electric
+      ? 'กันสาดพับไฟฟ้าใช้มอเตอร์หมุนแกนม้วนผ้า กดรีโมทเพื่อกาง หยุด หรือเก็บกันสาดได้จากในบ้าน'
+      : 'กันสาดพับเก็บได้ช่วยบังแดดหน้าบ้าน ระเบียง หรือหน้าร้าน แล้วพับคืนเมื่อต้องการเปิดพื้นที่ เลือกมือหมุนสำหรับการใช้งานเป็นครั้งคราว หรือมอเตอร์ไฟฟ้าเมื่อต้องกางเก็บบ่อย',
+  };
 }
